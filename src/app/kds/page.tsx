@@ -27,7 +27,7 @@ interface KdsOrder {
 export default function KdsPage() {
   const { data: session } = useSession();
   const [orders, setOrders] = useState<KdsOrder[]>([]);
-  const [nowTick, setNowTick] = useState(Date.now());
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -49,7 +49,7 @@ export default function KdsPage() {
     }
   }, [soundEnabled]);
 
-  const loadOrders = useCallback(async () => {
+  const reloadOrders = useCallback(async () => {
     const res = await fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY');
     if (res.ok) {
       const data = await res.json();
@@ -58,10 +58,18 @@ export default function KdsPage() {
   }, []);
 
   useEffect(() => {
-    loadOrders();
+    let active = true;
+    fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data) setOrders(data.orders || []);
+      });
     const timer = setInterval(() => setNowTick(Date.now()), 10000);
-    return () => clearInterval(timer);
-  }, [loadOrders]);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const branchId = session?.user?.branchId;
@@ -72,16 +80,16 @@ export default function KdsPage() {
         const msg = JSON.parse(ev.data);
         if (msg.type === 'order.created') {
           playChime();
-          loadOrders();
+          reloadOrders();
         } else if (msg.type === 'order.updated') {
-          loadOrders();
+          reloadOrders();
         }
       } catch {
         // Heartbeat
       }
     };
     return () => es.close();
-  }, [session?.user?.branchId, loadOrders, playChime]);
+  }, [session?.user?.branchId, reloadOrders, playChime]);
 
   const updateStatus = async (orderId: string, status: string, generateBill = false) => {
     setErrorMsg('');
@@ -95,18 +103,18 @@ export default function KdsPage() {
       setErrorMsg(data.error || 'Failed to update order');
       return;
     }
-    loadOrders();
+    reloadOrders();
   };
 
   return (
-    <div className="min-h-screen bg-[#120E0C] text-[#FBF5EC]">
+    <div className="min-h-screen bg-[#070605] text-[#FAF4E8]">
       <Navbar title="Kitchen Display System (KDS)" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#FBF5EC]">Live Kitchen Queue</h1>
-            <p className="text-xs text-[#B8A99A]">
+            <h1 className="font-display text-2xl font-bold gold-gradient-text">Live Kitchen Queue</h1>
+            <p className="text-xs text-[#B6A88E]">
               Auto-updates in real-time • Cards turn RED after 15 mins
             </p>
           </div>
@@ -115,16 +123,16 @@ export default function KdsPage() {
               onClick={() => setSoundEnabled(!soundEnabled)}
               className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold ${
                 soundEnabled
-                  ? 'border-[#E87A24]/40 bg-[#E87A24]/15 text-[#E87A24]'
-                  : 'border-[#FBF5EC]/15 bg-[#1C1512] text-[#B8A99A]'
+                  ? 'border-[#D9A441]/50 bg-[#D9A441]/15 text-[#F3C669]'
+                  : 'border-[#D9A441]/15 bg-[#110E0B] text-[#B6A88E]'
               }`}
             >
               <Volume2 className="h-4 w-4" />
               Sound {soundEnabled ? 'ON' : 'OFF'}
             </button>
             <button
-              onClick={loadOrders}
-              className="rounded-xl bg-[#271E19] px-4 py-2 text-xs font-semibold hover:bg-[#3A2C24]"
+              onClick={reloadOrders}
+              className="rounded-xl border border-[#D9A441]/20 bg-[#1A1510] px-4 py-2 text-xs font-semibold hover:border-[#D9A441]"
             >
               Refresh
             </button>
@@ -149,20 +157,20 @@ export default function KdsPage() {
                 className={`flex flex-col justify-between rounded-2xl border-2 p-5 transition ${
                   isLate
                     ? 'border-red-500 bg-red-950/30 shadow-lg shadow-red-950/30'
-                    : 'border-[#FBF5EC]/15 bg-[#1C1512]'
+                    : 'border-[#D9A441]/20 bg-[#110E0B]'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#E87A24]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#F3C669]">
                         {order.orderType} {order.tableNumber ? `• Table #${order.tableNumber}` : ''}
                       </span>
                       <h2 className="font-display text-2xl font-bold">Order #{order.orderNumber}</h2>
                     </div>
                     <div
                       className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                        isLate ? 'bg-red-500 text-white animate-pulse' : 'bg-[#271E19] text-[#FBF5EC]'
+                        isLate ? 'bg-red-500 text-white animate-pulse' : 'bg-[#1A1510] text-[#FAF4E8]'
                       }`}
                     >
                       <Clock className="h-3.5 w-3.5" />
@@ -170,13 +178,13 @@ export default function KdsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 space-y-2 border-t border-[#FBF5EC]/10 pt-3">
+                  <div className="mt-4 space-y-2 border-t border-[#D9A441]/15 pt-3">
                     {order.items.map((item) => (
                       <div key={item.id} className="text-sm">
-                        <span className="font-bold text-[#E87A24]">{item.quantity}x</span>{' '}
+                        <span className="font-bold text-[#F3C669]">{item.quantity}x</span>{' '}
                         <span className="font-semibold">{item.name}</span>
                         {Array.isArray(item.customizations) && item.customizations.length > 0 && (
-                          <div className="pl-5 text-xs text-[#B8A99A]">
+                          <div className="pl-5 text-xs text-[#B6A88E]">
                             → {item.customizations.map((c) => c.name).join(', ')}
                           </div>
                         )}
@@ -185,12 +193,12 @@ export default function KdsPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-2 border-t border-[#FBF5EC]/10 pt-4">
+                <div className="mt-5 space-y-2 border-t border-[#D9A441]/15 pt-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#B8A99A]">Status: {order.status}</span>
+                    <span className="text-[#B6A88E]">Status: {order.status}</span>
                     <span
                       className={`flex items-center gap-1 font-semibold ${
-                        order.billGenerated ? 'text-emerald-400' : 'text-amber-300'
+                        order.billGenerated ? 'text-emerald-400' : 'text-[#F3C669]'
                       }`}
                     >
                       <Receipt className="h-3.5 w-3.5" />
@@ -202,7 +210,7 @@ export default function KdsPage() {
                     {order.status === 'PLACED' && (
                       <button
                         onClick={() => updateStatus(order.id, 'ACCEPTED')}
-                        className="col-span-2 rounded-xl bg-[#E87A24] py-3 text-sm font-bold text-[#120E0C]"
+                        className="col-span-2 rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] py-3 text-sm font-bold text-[#070605]"
                       >
                         Accept Order
                       </button>
@@ -210,7 +218,7 @@ export default function KdsPage() {
                     {(order.status === 'ACCEPTED' || order.status === 'PLACED') && (
                       <button
                         onClick={() => updateStatus(order.id, 'PREPARING')}
-                        className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/20 py-3 text-xs font-bold text-amber-300 border border-amber-500/40"
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-[#D9A441]/40 bg-[#D9A441]/15 py-3 text-xs font-bold text-[#F3C669]"
                       >
                         <Flame className="h-4 w-4" /> Preparing
                       </button>

@@ -478,7 +478,7 @@ async function main() {
     },
   });
 
-  const custNeha = await prisma.customer.create({
+  await prisma.customer.create({
     data: {
       restaurantId: spiceGarden.id,
       name: 'Neha Kapoor',

@@ -5,6 +5,9 @@ import { Providers } from '@/components/Providers';
 export const metadata: Metadata = {
   title: 'RestroSutra — Complete Restaurant OS',
   description: 'Ek QR Se Pura Restaurant Chalega, Ek Login Se Saari Branches',
+  icons: {
+    icon: '/logo.jpg',
+  },
 };
 
 export default function RootLayout({
@@ -14,15 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-full bg-[#120E0C] text-[#FBF5EC] font-sans selection:bg-[#E87A24]/30 selection:text-[#FBF5EC]">
+      <body className="min-h-full bg-[#070605] text-[#FAF4E8] font-sans selection:bg-[#D9A441]/30 selection:text-[#FAF4E8]">
         <Providers>{children}</Providers>
       </body>
     </html>

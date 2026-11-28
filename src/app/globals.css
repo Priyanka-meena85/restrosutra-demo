@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg-espresso: #120E0C;
-  --bg-card: #1C1512;
-  --bg-elevated: #271E19;
-  --text-cream: #FBF5EC;
-  --text-muted: #B8A99A;
-  --accent-saffron: #E87A24;
-  --accent-saffron-hover: #F28C38;
+  --bg-obsidian: #070605;
+  --bg-card: #110E0B;
+  --bg-elevated: #1A1510;
+  --text-ivory: #FAF4E8;
+  --text-muted: #B6A88E;
+  --accent-gold: #D9A441;
+  --accent-gold-bright: #F3C669;
+  --accent-gold-deep: #B58428;
   --accent-green: #1E4D3B;
-  --accent-green-bright: #2B6E54;
-  --border-warm: rgba(251, 245, 236, 0.12);
+  --border-gold: rgba(217, 164, 65, 0.22);
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
@@ -21,8 +21,8 @@
 }
 
 body {
-  background-color: var(--bg-espresso);
-  color: var(--text-cream);
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
   font-family: var(--font-sans);
 }
 
@@ -30,15 +30,21 @@ body {
   font-family: var(--font-serif);
 }
 
-/* Custom warm scrollbar */
+.gold-gradient-text {
+  background: linear-gradient(135deg, #F3C669 0%, #D9A441 55%, #B58428 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom gold-obsidian scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #120E0C;
+  background: #070605;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3A2C24;
+  background: #3A2E1E;
   border-radius: 9999px;
 }
