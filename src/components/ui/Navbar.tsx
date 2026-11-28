@@ -81,7 +81,10 @@ export function Navbar({ title }: { title?: string }) {
 
           {session?.user ? (
             <button
-              onClick={() => signOut({ callbackUrl: '/login' })}
+              onClick={async () => {
+                await signOut({ redirect: false });
+                window.location.href = `${window.location.origin}/login`;
+              }}
               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#28211A] px-2.5 py-1.5 text-xs font-medium text-[#D6C7AE] hover:text-[#FFF9ED]"
             >
               <LogOut className="h-3.5 w-3.5" />

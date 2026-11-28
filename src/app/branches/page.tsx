@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { Store, Plus, MoonStar, TrendingUp } from 'lucide-react';
 
 interface BranchReport {
@@ -18,6 +19,7 @@ interface BranchReport {
 }
 
 export default function BranchesPage() {
+  useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [reports, setReports] = useState<BranchReport[]>([]);
   const [combinedTotal, setCombinedTotal] = useState(0);
   const [activeBranchId, setActiveBranchId] = useState<string | null>(null);

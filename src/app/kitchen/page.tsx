@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useSession } from 'next-auth/react';
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { Volume2, AlertTriangle, CheckCircle2, Flame, Clock, Receipt, Package } from 'lucide-react';
 
 interface KdsOrder {
@@ -33,7 +33,7 @@ interface StockAlert {
 }
 
 export default function KitchenPage() {
-  const { data: session } = useSession();
+  const { session, status } = useAuthGuard(['KITCHEN_STAFF', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [orders, setOrders] = useState<KdsOrder[]>([]);
   const [lowStock, setLowStock] = useState<StockAlert[]>([]);
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
@@ -183,6 +183,12 @@ export default function KitchenPage() {
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/15 p-3 text-sm text-red-200">
             <AlertTriangle className="h-4 w-4" />
             {errorMsg}
+          </div>
+        )}
+
+        {status !== 'authenticated' && (
+          <div className="mt-6 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-6 text-center text-sm text-[#D6C7AE]">
+            {status === 'unauthenticated' ? 'Redirecting to login...' : 'Loading Kitchen Display...'}
           </div>
         )}
 

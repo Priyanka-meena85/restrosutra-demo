@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { Settings, QrCode, MapPin, Save, Plus } from 'lucide-react';
 
 interface BranchSettings {
@@ -21,6 +22,7 @@ interface BranchSettings {
 }
 
 export default function SettingsPage() {
+  useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [branches, setBranches] = useState<BranchSettings[]>([]);
   const [toast, setToast] = useState('');
 

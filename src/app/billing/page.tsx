@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { Receipt, IndianRupee, Split } from 'lucide-react';
 
 interface ZReport {
@@ -24,6 +25,7 @@ interface UnbilledOrder {
 }
 
 export default function BillingPage() {
+  useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN']);
   const [combinedTotal, setCombinedTotal] = useState(0);
   const [reports, setReports] = useState<ZReport[]>([]);
   const [unbilled, setUnbilled] = useState<UnbilledOrder[]>([]);

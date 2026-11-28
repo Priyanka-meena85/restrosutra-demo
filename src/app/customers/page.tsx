@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { MessageSquare, Send, Users, Sheet } from 'lucide-react';
 
 interface CustomerItem {
@@ -24,6 +25,7 @@ interface Campaign {
 }
 
 export default function CustomersPage() {
+  useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [waText, setWaText] = useState('2 Chicken Biryani, 1 Boondi Raita, Delivery');

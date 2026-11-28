@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import {
   AnimatedCounter,
   Sales3DBarChart,
@@ -51,6 +52,7 @@ interface DashboardData {
 }
 
 export default function DashboardPage() {
+  const { status } = useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [data, setData] = useState<DashboardData | null>(null);
 
   useEffect(() => {
@@ -94,6 +96,12 @@ export default function DashboardPage() {
             </Link>
           </div>
         </div>
+
+        {!data && (
+          <div className="mt-10 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-8 text-center text-sm text-[#D6C7AE]">
+            {status === 'unauthenticated' ? 'Redirecting to login...' : 'Loading Owner Dashboard...'}
+          </div>
+        )}
 
         {data && (
           <div className="mt-6 space-y-6">

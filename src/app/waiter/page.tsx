@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useSession } from 'next-auth/react';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { BellRing, Check, Receipt, IndianRupee } from 'lucide-react';
 
 interface WaiterCall {
@@ -23,7 +23,7 @@ interface WaiterOrder {
 }
 
 export default function WaiterPage() {
-  const { data: session } = useSession();
+  const { session } = useAuthGuard(['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [calls, setCalls] = useState<WaiterCall[]>([]);
   const [orders, setOrders] = useState<WaiterOrder[]>([]);
 

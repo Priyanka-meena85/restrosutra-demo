@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { ShieldCheck, IndianRupee, Building2, Power } from 'lucide-react';
 
 interface AdminResponse {
@@ -27,6 +28,7 @@ interface AdminResponse {
 }
 
 export default function SuperAdminPage() {
+  const { status } = useAuthGuard(['SUPER_ADMIN']);
   const [data, setData] = useState<AdminResponse | null>(null);
 
   const reload = useCallback(async () => {
@@ -83,6 +85,12 @@ export default function SuperAdminPage() {
             </p>
           </div>
         </div>
+
+        {!data && (
+          <div className="mt-6 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-8 text-center text-sm text-[#D6C7AE]">
+            {status === 'unauthenticated' ? 'Redirecting to login...' : 'Loading Super Admin Console...'}
+          </div>
+        )}
 
         {data && (
           <>

@@ -30,7 +30,6 @@ export async function GET(req: NextRequest) {
     where: branchWhere,
     include: {
       tables: { orderBy: { tableNumber: 'asc' } },
-      qrCodes: true,
       stockItems: { orderBy: { name: 'asc' } },
       staff: true,
     },
@@ -47,6 +46,7 @@ export async function GET(req: NextRequest) {
       where: { branchId: { in: targetBranchIds } },
       include: { items: true, payments: true, branch: { select: { name: true } }, waiter: true },
       orderBy: { createdAt: 'desc' },
+      take: 50,
     }),
     prisma.payment.findMany({
       where: { branchId: { in: targetBranchIds }, status: PaymentStatus.PAID },

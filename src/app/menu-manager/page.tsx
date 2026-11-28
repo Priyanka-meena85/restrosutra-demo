@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
+import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { Package, Plus, SlidersHorizontal } from 'lucide-react';
 
 interface BranchInfo {
@@ -26,6 +27,7 @@ interface MenuItemAdmin {
 }
 
 export default function MenuManagerPage() {
+  useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [branches, setBranches] = useState<BranchInfo[]>([]);
   const [items, setItems] = useState<MenuItemAdmin[]>([]);
   const [dishName, setDishName] = useState('');
