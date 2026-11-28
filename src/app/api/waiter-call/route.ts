@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { emitRealtimeEvent } from '@/lib/realtime';
-import { checkRateLimit } from '@/lib/security';
+import { checkRateLimit, verifySameOrigin } from '@/lib/security';
 import { UserRole } from '@prisma/client';
 
 const waiterCallSchema = z.object({
@@ -25,6 +25,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ calls: [] });
   }
 
+  const { error: branchErr } = await requireBranchAccess(branchId, [
+    UserRole.SUPER_ADMIN,
+    UserRole.OWNER,
+    UserRole.BRANCH_MANAGER,
+    UserRole.WAITER,
+  ]);
+  if (branchErr) return branchErr;
+
   const calls = await prisma.waiterCall.findMany({
     where: { branchId, status: 'PENDING' },
     orderBy: { createdAt: 'desc' },
@@ -34,6 +42,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  }
   const rl = checkRateLimit(req, 'waiter-call', 15, 60_000);
   if (!rl.ok) {
     return NextResponse.json({ error: 'Please wait before calling waiter again' }, { status: 429 });

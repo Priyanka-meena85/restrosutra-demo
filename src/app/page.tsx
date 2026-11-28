@@ -208,9 +208,8 @@ export default function HomePage() {
                         <div>
                           <div className="flex items-center gap-1.5 text-xs font-semibold">
                             <span
-                              className={`h-2 w-2 rounded-full ${
-                                dish.veg ? 'bg-emerald-400' : 'bg-red-500'
-                              }`}
+                              className={`h-2 w-2 rounded-full ${dish.veg ? 'bg-emerald-400' : 'bg-red-500'
+                                }`}
                             />
                             {dish.name}
                           </div>
@@ -328,11 +327,10 @@ export default function HomePage() {
                       <button
                         key={s.step}
                         onClick={() => setActiveStep(idx)}
-                        className={`rounded-lg py-2 text-[11px] font-bold transition ${
-                          activeStep === idx
-                            ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                            : 'bg-[#12110E] text-[#B8AD96] hover:text-[#FFF8E7]'
-                        }`}
+                        className={`rounded-lg py-2 text-[11px] font-bold transition ${activeStep === idx
+                          ? 'bg-[#D4AF37] text-[#0A0A0A]'
+                          : 'bg-[#12110E] text-[#B8AD96] hover:text-[#FFF8E7]'
+                          }`}
                       >
                         S{s.step}
                       </button>
@@ -777,9 +775,8 @@ export default function HomePage() {
                     >
                       <span>{f.q}</span>
                       <ChevronDown
-                        className={`h-4 w-4 text-[#D4AF37] transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`h-4 w-4 text-[#D4AF37] transition-transform ${isOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
                     {isOpen && (
@@ -832,32 +829,137 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#D4AF37]/20 bg-[#0A0A0A] py-10 text-xs text-[#B8AD96]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-black">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.jpg" alt="Restro Sutra" className="h-full w-full object-cover" />
+      <footer className="border-t border-[#D4AF37]/25 bg-gradient-to-b from-[#0A0A0A] to-[#050504] pt-14 pb-8 text-xs text-[#B8AD96]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Column 1: Brand & Trust */}
+            <div className="space-y-4">
+              <Link href="/" className="flex items-center gap-3 group">
+                <div className="h-10 w-10 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-black shadow-[0_0_16px_rgba(212,175,55,0.3)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo.jpg" alt="Restro Sutra" className="h-full w-full object-cover" />
+                </div>
+                <div>
+                  <div className="font-display text-lg font-bold gold-gradient-text">Restro Sutra</div>
+                  <div className="text-[11px] text-[#D4AF37]">Ek Sutra, Pura Restaurant.</div>
+                </div>
+              </Link>
+              <p className="leading-relaxed text-[#B8AD96]">
+                0% commission QR ordering, real-time Kitchen Display (KDS), and multi-branch POS built for modern Indian restaurants.
+              </p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#12110E] px-3 py-1.5 text-[11px] font-semibold text-[#D4AF37]">
+                ★★★★★ 4.9 • 50+ Restaurants Live
+              </div>
             </div>
+
+            {/* Column 2: Product & Live Demos */}
             <div>
-              <div className="font-display text-sm font-bold text-[#FFF8E7]">Restro Sutra</div>
-              <div className="text-[10px]">Ek Sutra, Pura Restaurant.</div>
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF8E7]">
+                Product &amp; Demos
+              </h3>
+              <ul className="mt-4 space-y-2.5">
+                <li>
+                  <Link href="/menu/spice-garden" className="hover:text-[#D4AF37] transition">
+                    Customer QR Menu (Live)
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/kitchen" className="hover:text-[#D4AF37] transition">
+                    Kitchen Display System (KDS)
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/dashboard" className="hover:text-[#D4AF37] transition">
+                    Owner Analytics Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/branches" className="hover:text-[#D4AF37] transition">
+                    Multi-Branch Management
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/billing" className="hover:text-[#D4AF37] transition">
+                    Split Billing &amp; Z-Reports
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Resources & Access */}
+            <div>
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF8E7]">
+                Platform
+              </h3>
+              <ul className="mt-4 space-y-2.5">
+                <li>
+                  <a href="#features" className="hover:text-[#D4AF37] transition">
+                    Features &amp; Leakage Control
+                  </a>
+                </li>
+                <li>
+                  <a href="#demo" className="hover:text-[#D4AF37] transition">
+                    How It Works (5 Steps)
+                  </a>
+                </li>
+                <li>
+                  <a href="#pricing" className="hover:text-[#D4AF37] transition">
+                    Transparent Pricing Plans
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="hover:text-[#D4AF37] transition">
+                    Frequently Asked Questions
+                  </a>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:text-[#D4AF37] transition">
+                    Staff &amp; Owner Login
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 4: Contact & Direct Demo */}
+            <div className="space-y-4">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF8E7]">
+                Book Your Free Setup
+              </h3>
+              <div className="space-y-2 text-[#B8AD96]">
+                <div className="flex items-center gap-2">
+                  <Phone className="h-3.5 w-3.5 text-[#D4AF37]" />
+                  <span>+91 98765 43210</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="h-3.5 w-3.5 text-[#D4AF37]" />
+                  <span>hello@restrosutra.in</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
+                  <span>Bengaluru • Pan-India Onboarding</span>
+                </div>
+              </div>
+              <a
+                href="https://wa.me/919876543210?text=Hi%20Restro%20Sutra%2C%20I%20want%20a%20FREE%20demo%20for%20my%20restaurant"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-4 py-2.5 text-xs font-bold text-[#0A0A0A] shadow-[0_6px_20px_rgba(212,175,55,0.25)] transition hover:brightness-110"
+              >
+                WhatsApp Par Demo Book Karo
+              </a>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-5 font-medium">
-            <a href="#features" className="hover:text-[#D4AF37]">Features</a>
-            <a href="#pricing" className="hover:text-[#D4AF37]">Pricing</a>
-            <a href="#faq" className="hover:text-[#D4AF37]">FAQ</a>
-            <Link href="/login" className="hover:text-[#D4AF37]">Contact / Login</Link>
-          </div>
-
-          <div className="flex flex-col items-center gap-1 sm:items-end">
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1"><Phone className="h-3 w-3 text-[#D4AF37]" /> +91 98765 43210</span>
-              <span className="flex items-center gap-1"><Mail className="h-3 w-3 text-[#D4AF37]" /> hello@restrosutra.in</span>
-            </div>
+          {/* Bottom Legal & Status Bar */}
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#D4AF37]/15 pt-6 text-[11px] sm:flex-row">
             <div>© {new Date().getFullYear()} Restro Sutra. All rights reserved.</div>
+            <div className="text-[#D4AF37] font-medium">
+              Ek QR Se Pura Restaurant Chalega, Ek Sutra Se Saari Branches.
+            </div>
+            <div className="flex items-center gap-2 text-emerald-400 font-semibold">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              All Systems Operational
+            </div>
           </div>
         </div>
       </footer>

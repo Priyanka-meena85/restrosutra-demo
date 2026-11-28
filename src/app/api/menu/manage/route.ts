@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { requireRole } from '@/lib/auth';
+import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
-import { sanitizeText } from '@/lib/security';
+import { isSafeExternalUrl, sanitizeText, verifySameOrigin } from '@/lib/security';
 import { UserRole } from '@prisma/client';
 
 const overrideSchema = z.object({
@@ -45,6 +45,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  }
   const { error, session } = await requireRole([UserRole.OWNER, UserRole.SUPER_ADMIN]);
   if (error || !session) return error!;
 
@@ -52,6 +55,10 @@ export async function POST(req: NextRequest) {
   const parsed = createDishSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  if (parsed.data.imageUrl && !isSafeExternalUrl(parsed.data.imageUrl)) {
+    return NextResponse.json({ error: 'Unsafe or invalid image URL' }, { status: 400 });
   }
 
   const restaurantId = session.user.restaurantId;
@@ -101,18 +108,22 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const { error, session } = await requireRole([
-    UserRole.OWNER,
-    UserRole.BRANCH_MANAGER,
-    UserRole.SUPER_ADMIN,
-  ]);
-  if (error || !session) return error!;
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  }
 
   const body = await req.json();
   const parsed = overrideSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
+
+  const { error, session } = await requireBranchAccess(parsed.data.branchId, [
+    UserRole.OWNER,
+    UserRole.BRANCH_MANAGER,
+    UserRole.SUPER_ADMIN,
+  ]);
+  if (error || !session) return error!;
 
   const override = await prisma.branchMenuOverride.upsert({
     where: {

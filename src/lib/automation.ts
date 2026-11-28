@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { isSafeExternalUrl } from './security';
 
 interface OrderWebhookPayload {
   orderId: string;
@@ -25,7 +26,7 @@ export async function triggerOrderAutomation(payload: OrderWebhookPayload): Prom
 
   const tasks: Promise<unknown>[] = [];
 
-  if (n8nUrl) {
+  if (n8nUrl && isSafeExternalUrl(n8nUrl)) {
     tasks.push(
       fetch(n8nUrl, {
         method: 'POST',
@@ -38,7 +39,7 @@ export async function triggerOrderAutomation(payload: OrderWebhookPayload): Prom
     );
   }
 
-  if (sheetsUrl) {
+  if (sheetsUrl && isSafeExternalUrl(sheetsUrl)) {
     tasks.push(
       fetch(sheetsUrl, {
         method: 'POST',
@@ -69,7 +70,9 @@ export async function sendWhatsAppMessage(toPhone: string, message: string): Pro
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
   if (!token || !phoneNumberId) {
-    console.log(`[WhatsApp Mock] To ${toPhone}: ${message}`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[WhatsApp Mock] To ${toPhone}: ${message}`);
+    }
     return { sent: true, mock: true };
   }
 

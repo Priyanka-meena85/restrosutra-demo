@@ -35,7 +35,9 @@ export async function POST(req: NextRequest) {
     });
 
     // In production, integrate Resend/SES/SMTP here.
-    console.log(`[RestroSutra OTP] Login code for ${email}: ${code}`);
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[Restro Sutra OTP] Login code for ${email}: ${code}`);
+    }
 
     return NextResponse.json({
       success: true,

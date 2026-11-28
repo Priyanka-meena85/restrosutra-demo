@@ -19,10 +19,23 @@ export async function GET(
   const { orderId } = await context.params;
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: {
-      items: true,
-      payments: true,
-      branch: { select: { id: true, name: true, slug: true, upiId: true, gstNumber: true } },
+    select: {
+      id: true,
+      orderNumber: true,
+      branchId: true,
+      status: true,
+      orderType: true,
+      tableNumber: true,
+      subtotal: true,
+      gstAmount: true,
+      totalAmount: true,
+      billGenerated: true,
+      billNumber: true,
+      createdAt: true,
+      items: {
+        select: { id: true, name: true, quantity: true, totalPrice: true },
+      },
+      branch: { select: { id: true, name: true, slug: true } },
     },
   });
 

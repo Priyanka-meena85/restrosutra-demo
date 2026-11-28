@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
+import { getAuthSession } from '@/lib/auth';
 import { parseWhatsAppOrderText, sendWhatsAppMessage, triggerOrderAutomation } from '@/lib/automation';
 import { emitRealtimeEvent } from '@/lib/realtime';
 import { logAudit } from '@/lib/audit';
@@ -25,7 +27,35 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    const hubSig = req.headers.get('x-hub-signature-256');
+    const n8nSecret = req.headers.get('x-restrosutra-secret');
+    const session = await getAuthSession();
+
+    const appSecret = process.env.WHATSAPP_APP_SECRET;
+    let verified = false;
+
+    if (hubSig && appSecret) {
+      const expected =
+        'sha256=' + crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
+      try {
+        verified = crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(hubSig));
+      } catch {
+        verified = false;
+      }
+    } else if (n8nSecret && process.env.N8N_WEBHOOK_SECRET) {
+      verified = n8nSecret === process.env.N8N_WEBHOOK_SECRET;
+    } else if (session?.user) {
+      verified = ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'].includes(session.user.role);
+    } else if (process.env.NODE_ENV !== 'production' && !appSecret) {
+      verified = true; // Allow local dev webhook testing when WHATSAPP_APP_SECRET is unset
+    }
+
+    if (!verified) {
+      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
+    }
+
+    const body = JSON.parse(rawBody);
 
     // Extract message from Meta payload or n8n simplified payload
     let fromPhone = body.phone as string | undefined;

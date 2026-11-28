@@ -7,7 +7,25 @@ import { UserRole } from '@prisma/client';
 import { NextResponse } from 'next/server';
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET || 'restrosutra-dev-secret-change-in-production-2026',
+  secret:
+    process.env.NEXTAUTH_SECRET ||
+    (process.env.NODE_ENV === 'production'
+      ? undefined
+      : 'restrosutra-dev-secret-change-in-production-2026'),
+  cookies: {
+    sessionToken: {
+      name:
+        process.env.NODE_ENV === 'production'
+          ? '__Secure-next-auth.session-token'
+          : 'next-auth.session-token',
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: process.env.NODE_ENV === 'production',
+      },
+    },
+  },
   session: {
     strategy: 'jwt',
     maxAge: 24 * 60 * 60, // 24 hours

@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { generateUpiQrDataUrl, getRazorpayClient } from '@/lib/payments';
 import { emitRealtimeEvent } from '@/lib/realtime';
 import { logAudit } from '@/lib/audit';
-import { getClientIp } from '@/lib/security';
+import { checkRateLimit, getClientIp, verifySameOrigin } from '@/lib/security';
 import { PaymentMethod, PaymentStatus, TableStatus } from '@prisma/client';
 
 const paymentRequestSchema = z.object({
@@ -22,6 +22,13 @@ const paymentRequestSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  }
+  const rl = checkRateLimit(req, 'payments:create', 20, 60_000);
+  if (!rl.ok) {
+    return NextResponse.json({ error: 'Too many payment requests' }, { status: 429 });
+  }
   try {
     const body = await req.json();
     const parsed = paymentRequestSchema.safeParse(body);

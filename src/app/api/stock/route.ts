@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { emitRealtimeEvent } from '@/lib/realtime';
+import { verifySameOrigin } from '@/lib/security';
 import { UserRole } from '@prisma/client';
 
 const updateStockSchema = z.object({
@@ -25,6 +26,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ stockItems: [] });
   }
 
+  const { error: branchErr } = await requireBranchAccess(branchId, [
+    UserRole.OWNER,
+    UserRole.BRANCH_MANAGER,
+    UserRole.KITCHEN_STAFF,
+    UserRole.SUPER_ADMIN,
+  ]);
+  if (branchErr) return branchErr;
+
   const stockItems = await prisma.stockItem.findMany({
     where: { branchId },
     orderBy: { name: 'asc' },
@@ -34,6 +43,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
+  }
   const body = await req.json();
   const parsed = updateStockSchema.safeParse(body);
   if (!parsed.success) {
