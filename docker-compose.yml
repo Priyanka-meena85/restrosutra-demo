@@ -15,7 +15,7 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "4567:4567"
     env_file:
       - .env
     environment:
