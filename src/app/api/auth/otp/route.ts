@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import crypto from 'crypto';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/security';
 
 const otpRequestSchema = z.object({
@@ -45,7 +45,6 @@ export async function POST(req: NextRequest) {
       ...(process.env.NODE_ENV !== 'production' ? { devOtp: code } : {}),
     });
   } catch (err) {
-    console.error('OTP generation error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return dbErrorResponse(err, 'OTP generation error');
   }
 }
