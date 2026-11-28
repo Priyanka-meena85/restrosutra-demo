@@ -1,0 +1,224 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { Navbar } from '@/components/ui/Navbar';
+import { Settings, QrCode, MapPin, Save, Plus } from 'lucide-react';
+
+interface BranchSettings {
+  id: string;
+  name: string;
+  slug: string;
+  gstNumber: string | null;
+  upiId: string | null;
+  latitude: number;
+  longitude: number;
+  geoRadiusM: number;
+  tables: Array<{
+    id: string;
+    tableNumber: number;
+    qrCode: { id: string; qrDataUrl: string | null; targetUrl: string; scans: number } | null;
+  }>;
+}
+
+export default function SettingsPage() {
+  const [branches, setBranches] = useState<BranchSettings[]>([]);
+  const [toast, setToast] = useState('');
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3500);
+  };
+
+  const reload = useCallback(async () => {
+    const res = await fetch('/api/settings');
+    if (res.ok) {
+      const d = await res.json();
+      setBranches(d.branches || []);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d) setBranches(d.branches || []);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const saveBranch = async (b: BranchSettings) => {
+    const res = await fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        branchId: b.id,
+        gstNumber: b.gstNumber,
+        upiId: b.upiId,
+        latitude: b.latitude,
+        longitude: b.longitude,
+        geoRadiusM: b.geoRadiusM,
+      }),
+    });
+    if (res.ok) {
+      showToast(`${b.name} settings saved!`);
+      reload();
+    }
+  };
+
+  const addTableQr = async (b: BranchSettings) => {
+    const nextNum =
+      b.tables.length > 0 ? Math.max(...b.tables.map((t) => t.tableNumber)) + 1 : 1;
+    const res = await fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ branchId: b.id, addTableNumber: nextNum }),
+    });
+    if (res.ok) {
+      showToast(`Table #${nextNum} + QR generated for ${b.name}!`);
+      reload();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+      <Navbar title="Restaurant Settings" />
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+        <div className="flex items-center gap-3">
+          <Settings className="h-7 w-7 text-[#D4AF37]" />
+          <div>
+            <h1 className="font-display text-3xl font-bold gold-gradient-text">
+              GST, UPI ID, 100m Geo-Fence &amp; Table QR Generator
+            </h1>
+            <p className="text-xs text-[#B8AD96]">
+              Configure branch identity, dine-in GPS coordinates, and generate scannable table QR codes.
+            </p>
+          </div>
+        </div>
+
+        {toast && (
+          <div className="rounded-xl bg-[#0B3D2E] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+            {toast}
+          </div>
+        )}
+
+        {branches.map((b, idx) => (
+          <div key={b.id} className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-2xl font-bold text-[#D4AF37]">{b.name}</h2>
+              <button
+                onClick={() => saveBranch(b)}
+                className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#0A0A0A]"
+              >
+                <Save className="h-4 w-4" /> Save Settings
+              </button>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+              <div>
+                <label className="text-[#B8AD96]">GST Number</label>
+                <input
+                  value={b.gstNumber || ''}
+                  onChange={(e) => {
+                    const next = [...branches];
+                    next[idx].gstNumber = e.target.value;
+                    setBranches(next);
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[#B8AD96]">UPI ID</label>
+                <input
+                  value={b.upiId || ''}
+                  onChange={(e) => {
+                    const next = [...branches];
+                    next[idx].upiId = e.target.value;
+                    setBranches(next);
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                />
+              </div>
+              <div>
+                <label className="flex items-center gap-1 text-[#B8AD96]">
+                  <MapPin className="h-3 w-3 text-[#D4AF37]" /> Latitude
+                </label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={b.latitude}
+                  onChange={(e) => {
+                    const next = [...branches];
+                    next[idx].latitude = parseFloat(e.target.value) || 0;
+                    setBranches(next);
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[#B8AD96]">Longitude</label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  value={b.longitude}
+                  onChange={(e) => {
+                    const next = [...branches];
+                    next[idx].longitude = parseFloat(e.target.value) || 0;
+                    setBranches(next);
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[#B8AD96]">Geo-Fence Radius (m)</label>
+                <input
+                  type="number"
+                  value={b.geoRadiusM}
+                  onChange={(e) => {
+                    const next = [...branches];
+                    next[idx].geoRadiusM = parseInt(e.target.value, 10) || 100;
+                    setBranches(next);
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-[#D4AF37]/15 pt-4">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="flex items-center gap-2 text-sm font-bold">
+                  <QrCode className="h-4 w-4 text-[#D4AF37]" />
+                  Scannable Table QRs ({b.tables.length})
+                </h3>
+                <button
+                  onClick={() => addTableQr(b)}
+                  className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#1A1712] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Table + QR
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                {b.tables.map((t) => (
+                  <div
+                    key={t.id}
+                    className="flex flex-col items-center rounded-xl bg-[#FFF8E7] p-3 text-[#0A0A0A]"
+                  >
+                    {t.qrCode?.qrDataUrl && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={t.qrCode.qrDataUrl} alt={`Table ${t.tableNumber}`} className="h-28 w-28" />
+                    )}
+                    <div className="mt-1 text-xs font-bold">Table #{t.tableNumber}</div>
+                    <div className="text-[10px] text-neutral-600">{t.qrCode?.scans || 0} scans</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </main>
+    </div>
+  );
+}

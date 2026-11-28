@@ -1,0 +1,195 @@
+'use client';
+
+import { useEffect, useState, useCallback } from 'react';
+import { Navbar } from '@/components/ui/Navbar';
+import { Receipt, IndianRupee, Split } from 'lucide-react';
+
+interface ZReport {
+  branchId: string;
+  branchName: string;
+  gstNumber: string | null;
+  upiId: string | null;
+  cashDrawer: number;
+  totalSale: number;
+  cashSale: number;
+  upiSale: number;
+  cardSale: number;
+}
+
+interface UnbilledOrder {
+  id: string;
+  orderNumber: number;
+  totalAmount: number;
+  status: string;
+}
+
+export default function BillingPage() {
+  const [combinedTotal, setCombinedTotal] = useState(0);
+  const [reports, setReports] = useState<ZReport[]>([]);
+  const [unbilled, setUnbilled] = useState<UnbilledOrder[]>([]);
+  const [razorpayMode, setRazorpayMode] = useState('test');
+  const [toast, setToast] = useState('');
+
+  const reload = useCallback(async () => {
+    const res = await fetch('/api/owner/dashboard');
+    if (res.ok) {
+      const d = await res.json();
+      setCombinedTotal(d.nightClosing?.combinedTotal || 0);
+      setReports(d.nightClosing?.branchZReports || []);
+      setUnbilled(d.unbilledOrders || []);
+      setRazorpayMode(d.restaurant?.razorpayMode || 'test');
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/owner/dashboard')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!active || !d) return;
+        setCombinedTotal(d.nightClosing?.combinedTotal || 0);
+        setReports(d.nightClosing?.branchZReports || []);
+        setUnbilled(d.unbilledOrders || []);
+        setRazorpayMode(d.restaurant?.razorpayMode || 'test');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const toggleRazorpay = async () => {
+    const nextMode = razorpayMode === 'live' ? 'test' : 'live';
+    await fetch('/api/branches', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ razorpayMode: nextMode }),
+    });
+    setToast(`Razorpay switched to ${nextMode.toUpperCase()} mode`);
+    reload();
+  };
+
+  const settleHalfSplit = async (order: UnbilledOrder) => {
+    const half = Math.round((order.totalAmount / 2) * 100) / 100;
+    const res = await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: order.id,
+        splits: [
+          { amount: half, method: 'UPI' },
+          { amount: order.totalAmount - half, method: 'CASH' },
+        ],
+        action: 'CONFIRM',
+      }),
+    });
+    if (res.ok) {
+      setToast(`Order #${order.orderNumber} settled via 50/50 UPI + Cash Split!`);
+      reload();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+      <Navbar title="Billing & Z-Reports" />
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-bold gold-gradient-text">
+              Billing, Split Payments &amp; Branch Z-Reports
+            </h1>
+            <p className="text-xs text-[#B8AD96]">
+              Separate GST, UPI ID &amp; Cash Drawer per branch + Combined Night Total
+            </p>
+          </div>
+          <button
+            onClick={toggleRazorpay}
+            className={`rounded-xl border px-4 py-2 text-xs font-bold ${
+              razorpayMode === 'live'
+                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                : 'border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#D4AF37]'
+            }`}
+          >
+            Razorpay Mode: {razorpayMode.toUpperCase()}
+          </button>
+        </div>
+
+        {toast && (
+          <div className="rounded-xl bg-[#0B3D2E] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+            {toast}
+          </div>
+        )}
+
+        <div className="rounded-3xl border border-[#D4AF37]/35 bg-[#12110E] p-6">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
+            Combined Z-Report Total
+          </div>
+          <div className="font-display mt-1 text-4xl font-bold gold-gradient-text">
+            Rs {combinedTotal.toLocaleString('en-IN')}
+          </div>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          {reports.map((z) => (
+            <div key={z.branchId} className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-xl font-bold">{z.branchName} Z-Report</h2>
+                <span className="text-sm font-bold text-[#D4AF37]">
+                  Rs {z.totalSale.toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="mt-3 space-y-1.5 text-xs text-[#B8AD96]">
+                <div>GSTIN: {z.gstNumber || 'Not set'}</div>
+                <div>UPI ID: {z.upiId || 'Not set'}</div>
+                <div className="flex justify-between pt-2 text-[#FFF8E7]">
+                  <span>UPI</span>
+                  <span>Rs {z.upiSale.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between text-[#FFF8E7]">
+                  <span>Cash (Drawer: Rs {z.cashDrawer.toLocaleString('en-IN')})</span>
+                  <span>Rs {z.cashSale.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="flex justify-between text-[#FFF8E7]">
+                  <span>Card</span>
+                  <span>Rs {z.cardSale.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Unbilled Orders Split Settlement */}
+        <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+            <Receipt className="h-5 w-5 text-[#E87A24]" />
+            Unbilled / Pending Settlement Orders ({unbilled.length})
+          </h2>
+          <div className="mt-3 space-y-2.5">
+            {unbilled.map((o) => (
+              <div
+                key={o.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0A0A0A] p-3.5 text-xs"
+              >
+                <div>
+                  <span className="font-bold text-[#D4AF37]">Order #{o.orderNumber}</span>
+                  <span className="ml-2 text-[#B8AD96]">({o.status})</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="font-bold flex items-center gap-1">
+                    <IndianRupee className="h-3.5 w-3.5" /> {o.totalAmount}
+                  </span>
+                  <button
+                    onClick={() => settleHalfSplit(o)}
+                    className="flex items-center gap-1.5 rounded-lg bg-[#E87A24] px-3 py-1.5 font-bold text-[#0A0A0A]"
+                  >
+                    <Split className="h-3.5 w-3.5" /> Settle 50/50 UPI + Cash
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

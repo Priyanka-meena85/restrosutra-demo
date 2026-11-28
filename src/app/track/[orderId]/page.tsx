@@ -1,0 +1,245 @@
+'use client';
+
+import { useEffect, useState, use } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { CheckCircle2, QrCode, Split, ArrowLeft } from 'lucide-react';
+
+interface OrderDetail {
+  id: string;
+  orderNumber: number;
+  branchId: string;
+  status: string;
+  subtotal: number;
+  gstAmount: number;
+  totalAmount: number;
+  orderType: string;
+  tableNumber: number | null;
+  branch?: { name: string; slug: string };
+  items: Array<{ id: string; name: string; quantity: number; totalPrice: number }>;
+}
+
+const STAGES = ['PLACED', 'PREPARING', 'READY', 'COMPLETED'];
+
+export default function TrackOrderPage({
+  params,
+}: {
+  params: Promise<{ orderId: string }>;
+}) {
+  const { orderId } = use(params);
+  const [order, setOrder] = useState<OrderDetail | null>(null);
+  const [splitPeople, setSplitPeople] = useState(2);
+  const [splitMethod, setSplitMethod] = useState<'UPI' | 'CASH' | 'CARD'>('UPI');
+  const [upiQr, setUpiQr] = useState<string | null>(null);
+  const [paymentDone, setPaymentDone] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/orders/${orderId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d?.order) setOrder(d.order);
+      });
+    return () => {
+      active = false;
+    };
+  }, [orderId]);
+
+  useEffect(() => {
+    if (!order?.branchId) return;
+    const es = new EventSource(`/api/realtime/stream?branchId=${order.branchId}`);
+    es.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'order.updated' && msg.data?.order?.id === order.id) {
+          setOrder(msg.data.order);
+        }
+      } catch {
+        // Heartbeat
+      }
+    };
+    return () => es.close();
+  }, [order?.branchId, order?.id]);
+
+  const stageIndex = order
+    ? Math.max(
+        0,
+        order.status === 'ACCEPTED'
+          ? 1
+          : STAGES.indexOf(order.status)
+      )
+    : 0;
+  const progressPct = Math.round(((stageIndex + 1) / STAGES.length) * 100);
+
+  const handlePay = async () => {
+    if (!order) return;
+    const perPerson = Math.round((order.totalAmount / splitPeople) * 100) / 100;
+    const splits = Array.from({ length: splitPeople }, () => ({
+      amount: perPerson,
+      method: splitMethod,
+    }));
+
+    const res = await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: order.id,
+        splits,
+        action: splitMethod === 'UPI' ? 'INITIATE' : 'CONFIRM',
+      }),
+    });
+    const data = await res.json();
+    if (data.qrDataUrl) setUpiQr(data.qrDataUrl);
+    else if (data.success) setPaymentDone(true);
+  };
+
+  const confirmUpi = async () => {
+    if (!order) return;
+    const perPerson = Math.round((order.totalAmount / splitPeople) * 100) / 100;
+    const splits = Array.from({ length: splitPeople }, () => ({
+      amount: perPerson,
+      method: splitMethod,
+    }));
+    const res = await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: order.id, splits, action: 'CONFIRM' }),
+    });
+    if (res.ok) {
+      setPaymentDone(true);
+      setUpiQr(null);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] px-4 py-8 text-[#FFF8E7]">
+      <div className="mx-auto max-w-xl">
+        <Link
+          href={order?.branch?.slug ? `/menu/${order.branch.slug}/${order.tableNumber || 1}` : '/menu/spice-garden'}
+          className="inline-flex items-center gap-1.5 text-xs text-[#D4AF37] hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Menu
+        </Link>
+
+        {!order ? (
+          <div className="mt-10 text-center text-sm text-[#B8AD96]">Loading order #{orderId.slice(0, 6)}...</div>
+        ) : (
+          <div className="mt-4 rounded-3xl border border-[#D4AF37]/30 bg-[#12110E] p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-xs uppercase tracking-widest text-[#D4AF37]">
+                  {order.branch?.name || 'Spice Garden'} • {order.orderType}
+                </span>
+                <h1 className="font-display text-3xl font-bold">Order #{order.orderNumber}</h1>
+              </div>
+              <span className="rounded-full bg-[#0B3D2E] px-3.5 py-1 text-xs font-bold text-emerald-300">
+                {order.status}
+              </span>
+            </div>
+
+            {/* Animated Gold Progress Line */}
+            <div className="mt-6">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#1A1712]">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progressPct}%` }}
+                  transition={{ duration: 0.7, ease: 'easeOut' }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#C9A227] via-[#D4AF37] to-[#FFF8E7]"
+                />
+              </div>
+              <div className="mt-2.5 grid grid-cols-4 text-center text-[11px] font-semibold">
+                {STAGES.map((st, idx) => (
+                  <span key={st} className={idx <= stageIndex ? 'text-[#D4AF37]' : 'text-[#B8AD96]'}>
+                    {st}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Items */}
+            <div className="mt-6 space-y-2 border-t border-[#D4AF37]/15 pt-4 text-sm">
+              {order.items.map((item) => (
+                <div key={item.id} className="flex justify-between">
+                  <span>
+                    {item.quantity}x {item.name}
+                  </span>
+                  <span className="font-semibold">Rs {item.totalPrice}</span>
+                </div>
+              ))}
+              <div className="flex justify-between border-t border-[#D4AF37]/15 pt-3 text-base font-bold">
+                <span>Grand Total (incl. GST)</span>
+                <span className="text-[#D4AF37]">Rs {order.totalAmount}</span>
+              </div>
+            </div>
+
+            {/* Split Payment */}
+            {paymentDone ? (
+              <div className="mt-5 flex items-center gap-2 rounded-xl bg-[#0B3D2E] p-3.5 text-xs font-semibold text-emerald-200">
+                <CheckCircle2 className="h-4 w-4" />
+                Payment Captured! Enjoy your meal.
+              </div>
+            ) : (
+              <div className="mt-5 space-y-3 rounded-2xl border border-[#D4AF37]/15 bg-[#0A0A0A] p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 text-[#B8AD96]">
+                    <Split className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    Split Bill Between:
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setSplitPeople(Math.max(1, splitPeople - 1))}
+                      className="rounded bg-[#1A1712] px-2.5 py-1 font-bold"
+                    >
+                      -
+                    </button>
+                    <span className="font-bold">{splitPeople}</span>
+                    <button
+                      onClick={() => setSplitPeople(splitPeople + 1)}
+                      className="rounded bg-[#1A1712] px-2.5 py-1 font-bold"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['UPI', 'CASH', 'CARD'] as const).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => setSplitMethod(m)}
+                      className={`rounded-lg py-2 text-xs font-bold ${
+                        splitMethod === m
+                          ? 'bg-[#D4AF37] text-[#0A0A0A]'
+                          : 'border border-[#D4AF37]/20 bg-[#12110E]'
+                      }`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={handlePay}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#E87A24] py-3 text-xs font-bold text-[#0A0A0A]"
+                >
+                  <QrCode className="h-4 w-4" />
+                  Pay Rs {(order.totalAmount / splitPeople).toFixed(2)} / person via {splitMethod}
+                </button>
+                {upiQr && (
+                  <div className="flex flex-col items-center gap-2 rounded-xl bg-[#FFF8E7] p-4 text-[#0A0A0A]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={upiQr} alt="UPI QR" className="h-44 w-44" />
+                    <button
+                      onClick={confirmUpi}
+                      className="w-full rounded-lg bg-[#D4AF37] py-2 text-xs font-bold text-[#0A0A0A]"
+                    >
+                      Confirm UPI Payment
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

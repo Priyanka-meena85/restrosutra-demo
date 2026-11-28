@@ -319,12 +319,12 @@ async function main() {
       imageUrl: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&q=80',
     },
     {
-      name: 'Butter Naan',
-      description: 'Fluffy tandoor-baked flatbread brushed with salted butter.',
+      name: 'Cheese Naan',
+      description: 'Tandoor-baked flatbread stuffed with melted cheddar, mozzarella & garlic butter.',
       category: 'Breads',
-      price: 60,
+      price: 250,
       isVeg: true,
-      prepTimeMin: 6,
+      prepTimeMin: 7,
       imageUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=80',
     },
     {
@@ -596,7 +596,7 @@ async function main() {
           {
             menuItemId: createdDishes['Chicken Biryani'],
             name: 'Chicken Biryani',
-            quantity: 42,
+            quantity: 86,
             unitPrice: 650,
             totalPrice: 27300,
           },

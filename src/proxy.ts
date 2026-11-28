@@ -4,7 +4,14 @@ import { getToken } from 'next-auth/jwt';
 
 const ROLE_ROUTES: Array<{ prefix: string; roles: string[] }> = [
   { prefix: '/admin', roles: ['SUPER_ADMIN'] },
+  { prefix: '/dashboard', roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
   { prefix: '/owner', roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { prefix: '/branches', roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { prefix: '/menu-manager', roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { prefix: '/customers', roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { prefix: '/billing', roles: ['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN'] },
+  { prefix: '/settings', roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { prefix: '/kitchen', roles: ['KITCHEN_STAFF', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
   { prefix: '/kds', roles: ['KITCHEN_STAFF', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
   { prefix: '/waiter', roles: ['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
 ];
@@ -32,7 +39,7 @@ export async function proxy(req: NextRequest) {
   if (!matched.roles.includes(role)) {
     const fallback =
       role === 'KITCHEN_STAFF'
-        ? '/kds'
+        ? '/kitchen'
         : role === 'WAITER'
         ? '/waiter'
         : role === 'SUPER_ADMIN'
@@ -45,5 +52,17 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/owner/:path*', '/kds/:path*', '/waiter/:path*'],
+  matcher: [
+    '/admin/:path*',
+    '/dashboard/:path*',
+    '/owner/:path*',
+    '/branches/:path*',
+    '/menu-manager/:path*',
+    '/customers/:path*',
+    '/billing/:path*',
+    '/settings/:path*',
+    '/kitchen/:path*',
+    '/kds/:path*',
+    '/waiter/:path*',
+  ],
 };

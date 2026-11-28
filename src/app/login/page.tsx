@@ -50,10 +50,10 @@ export default function LoginPage() {
       return;
     }
 
-    if (email.includes('kitchen')) router.push('/kds');
+    if (email.includes('kitchen')) router.push('/kitchen');
     else if (email.includes('ali') || email.includes('ravi')) router.push('/waiter');
     else if (email.includes('admin@restrosutra')) router.push('/admin');
-    else router.push('/owner');
+    else router.push('/dashboard');
   };
 
   const quickFill = (demoEmail: string, demoPass: string) => {
