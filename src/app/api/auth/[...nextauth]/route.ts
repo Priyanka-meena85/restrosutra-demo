@@ -16,12 +16,18 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ nextauth: string[] }> }
 ) {
-  const rl = checkRateLimit(req, 'auth:login', 12, 60_000);
-  if (!rl.ok) {
-    return NextResponse.json(
-      { error: 'Too many login attempts. Please wait 1 minute.' },
-      { status: 429 }
-    );
+  const { nextauth } = await context.params;
+  const isLoginAttempt = nextauth?.[0] === 'callback' && nextauth?.[1] === 'credentials';
+
+  if (isLoginAttempt) {
+    const rl = checkRateLimit(req, 'auth:login', 30, 60_000);
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: 'Too many login attempts. Please wait 1 minute.' },
+        { status: 429 }
+      );
+    }
   }
+
   return authHandler(req, context);
 }

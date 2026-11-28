@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { checkRateLimit, sanitizeText } from '@/lib/security';
 import { SubscriptionPlan, SubscriptionStatus, UserRole } from '@prisma/client';
 
@@ -108,7 +108,6 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
-    console.error('Register error:', err);
-    return NextResponse.json({ error: 'Registration failed' }, { status: 500 });
+    return dbErrorResponse(err, 'Registration failed');
   }
 }
