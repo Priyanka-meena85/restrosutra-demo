@@ -52,7 +52,7 @@ export default function LoginPage() {
 
     if (email.includes('kitchen')) router.push('/kds');
     else if (email.includes('ali') || email.includes('ravi')) router.push('/waiter');
-    else if (email.includes('admin@qrseva')) router.push('/admin');
+    else if (email.includes('admin@restrosutra')) router.push('/admin');
     else router.push('/owner');
   };
 
@@ -70,7 +70,7 @@ export default function LoginPage() {
             <UtensilsCrossed className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#FBF5EC]">QRSeva Login</h1>
+            <h1 className="font-display text-2xl font-bold text-[#FBF5EC]">RestroSutra Login</h1>
             <p className="text-xs text-[#B8A99A]">Spice Garden &amp; Multi-Branch OS</p>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-xl bg-[#E87A24] py-3 text-sm font-bold text-[#120E0C] transition hover:bg-[#F28C38] disabled:opacity-50"
           >
-            {loading ? 'Signing in...' : 'Sign In to QRSeva'}
+            {loading ? 'Signing in...' : 'Sign In to RestroSutra'}
           </button>
         </form>
 
@@ -198,11 +198,11 @@ export default function LoginPage() {
             </button>
             <button
               type="button"
-              onClick={() => quickFill('admin@qrseva.in', 'admin1234')}
+              onClick={() => quickFill('admin@restrosutra.in', 'admin1234')}
               className="rounded-lg border border-[#FBF5EC]/10 bg-[#271E19] px-2.5 py-2 text-left hover:border-[#E87A24]"
             >
               <div className="font-semibold text-[#FBF5EC]">Super Admin</div>
-              <div className="truncate text-[10px] text-[#B8A99A]">admin@qrseva.in</div>
+              <div className="truncate text-[10px] text-[#B8A99A]">admin@restrosutra.in</div>
             </button>
           </div>
         </div>

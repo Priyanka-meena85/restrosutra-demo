@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
     await logAudit({
       restaurantId: targetBranch.restaurantId,
       branchId: targetBranch.id,
-      actorEmail: fromPhone || 'whatsapp@qrseva',
+      actorEmail: fromPhone || 'whatsapp@restrosutra',
       actorRole: 'WHATSAPP_BOT',
       action: 'WHATSAPP_ORDER_PLACED',
       entityType: 'Order',

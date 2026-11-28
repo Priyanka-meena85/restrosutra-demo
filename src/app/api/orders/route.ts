@@ -336,7 +336,7 @@ export async function POST(req: NextRequest) {
     await logAudit({
       restaurantId: branch.restaurantId,
       branchId: branch.id,
-      actorEmail: input.customerPhone || 'guest@qrseva',
+      actorEmail: input.customerPhone || 'guest@restrosutra',
       actorRole: 'CUSTOMER',
       action: 'ORDER_PLACED',
       entityType: 'Order',

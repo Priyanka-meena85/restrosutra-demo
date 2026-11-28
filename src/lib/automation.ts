@@ -31,7 +31,7 @@ export async function triggerOrderAutomation(payload: OrderWebhookPayload): Prom
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-qrseva-secret': secret,
+          'x-restrosutra-secret': secret,
         },
         body: JSON.stringify({ event: 'order.placed', ...payload }),
       }).catch((err) => console.error('n8n webhook dispatch failed:', err))

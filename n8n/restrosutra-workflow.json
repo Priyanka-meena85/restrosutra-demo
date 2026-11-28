@@ -1,13 +1,13 @@
 {
-  "name": "QRSeva - Order to Google Sheets & WhatsApp Automation",
+  "name": "RestroSutra - Order to Google Sheets & WhatsApp Automation",
   "nodes": [
     {
-      "name": "QRSeva Order Webhook",
+      "name": "RestroSutra Order Webhook",
       "type": "n8n-nodes-base.webhook",
       "position": [240, 300],
       "parameters": {
         "httpMethod": "POST",
-        "path": "qrseva-order"
+        "path": "restrosutra-order"
       }
     },
     {
@@ -38,7 +38,7 @@
     }
   ],
   "connections": {
-    "QRSeva Order Webhook": {
+    "RestroSutra Order Webhook": {
       "main": [[{ "node": "Format Order & Customer Data", "type": "main", "index": 0 }]]
     },
     "Format Order & Customer Data": {

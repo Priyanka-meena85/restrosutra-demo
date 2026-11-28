@@ -64,7 +64,7 @@ export default function SuperAdminPage() {
         <div className="flex items-center gap-3">
           <ShieldCheck className="h-7 w-7 text-[#E87A24]" />
           <div>
-            <h1 className="font-display text-2xl font-bold">QRSeva Platform Control</h1>
+            <h1 className="font-display text-2xl font-bold">RestroSutra Platform Control</h1>
             <p className="text-xs text-[#B8A99A]">
               Starter (Rs 15,000 + Rs 1,999/mo) • Growth (Rs 25,000 + Rs 3,499/mo) • Brand (Rs 49,000 + Rs 5,999/mo)
             </p>

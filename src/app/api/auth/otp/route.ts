@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     });
 
     // In production, integrate Resend/SES/SMTP here.
-    console.log(`[QRSeva OTP] Login code for ${email}: ${code}`);
+    console.log(`[RestroSutra OTP] Login code for ${email}: ${code}`);
 
     return NextResponse.json({
       success: true,

@@ -18,14 +18,14 @@ export interface RealtimePayload {
 }
 
 const globalForBus = globalThis as unknown as {
-  qrsevaBus: EventEmitter | undefined;
+  restroSutraBus: EventEmitter | undefined;
 };
 
 export const realtimeBus: EventEmitter =
-  globalForBus.qrsevaBus ?? new EventEmitter();
+  globalForBus.restroSutraBus ?? new EventEmitter();
 
 if (process.env.NODE_ENV !== 'production') {
-  globalForBus.qrsevaBus = realtimeBus;
+  globalForBus.restroSutraBus = realtimeBus;
 }
 
 realtimeBus.setMaxListeners(100);

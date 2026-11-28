@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
       const table = await prisma.table.create({
         data: { branchId: newBranch.id, tableNumber: num, capacity: 4 },
       });
-      const token = crypto.createHash('sha256').update(`${newBranch.id}-${num}-qrseva`).digest('hex').slice(0, 16);
+      const token = crypto.createHash('sha256').update(`${newBranch.id}-${num}-restrosutra`).digest('hex').slice(0, 16);
       const targetUrl = `${appUrl}/menu/${newBranch.slug}/${num}?token=${token}`;
       const qrDataUrl = await QRCode.toDataURL(targetUrl, { width: 320, margin: 2 });
       await prisma.qrCode.create({

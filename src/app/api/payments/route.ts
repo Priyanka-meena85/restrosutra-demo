@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       const firstUpiSplit = splits.find((s) => s.method === PaymentMethod.UPI || s.method === PaymentMethod.RAZORPAY);
       const targetAmount = firstUpiSplit ? firstUpiSplit.amount : order.totalAmount;
 
-      const upiId = order.branch.upiId || 'qrseva@okicici';
+      const upiId = order.branch.upiId || 'restrosutra@okicici';
       const { upiUri, qrDataUrl } = await generateUpiQrDataUrl({
         upiId,
         payeeName: `${order.branch.restaurant.name} - ${order.branch.name}`,
@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
     await logAudit({
       restaurantId: order.restaurantId,
       branchId: order.branchId,
-      actorEmail: order.customerPhone || 'pos@qrseva',
+      actorEmail: order.customerPhone || 'pos@restrosutra',
       actorRole: 'PAYMENT',
       action: 'PAYMENT_CAPTURED',
       entityType: 'Order',

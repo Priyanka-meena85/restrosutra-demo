@@ -1,5 +1,5 @@
 -- ============================================================================
--- QRSeva PostgreSQL Row-Level Security (RLS) Policies
+-- RestroSutra PostgreSQL Row-Level Security (RLS) Policies
 -- Apply on Supabase / PostgreSQL after running Prisma migrations
 -- Expects session variables set by application/middleware:
 --   SET LOCAL app.current_role = 'OWNER' | 'BRANCH_MANAGER' | 'KITCHEN_STAFF' | 'WAITER' | 'SUPER_ADMIN';

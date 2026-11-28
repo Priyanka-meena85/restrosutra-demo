@@ -17,7 +17,7 @@ export function Navbar({ title }: { title?: string }) {
             </div>
             <div>
               <span className="font-display text-lg font-bold tracking-tight text-[#FBF5EC]">
-                QRSeva
+                RestroSutra
               </span>
               {title && (
                 <span className="ml-2 hidden rounded-full border border-[#E87A24]/30 bg-[#E87A24]/10 px-2.5 py-0.5 text-xs font-medium text-[#E87A24] sm:inline-block">

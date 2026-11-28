@@ -6,7 +6,7 @@ import crypto from 'crypto';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding QRSeva database...');
+  console.log('Seeding RestroSutra database...');
 
   const passwordHash = await bcrypt.hash('demo1234', 12);
   const adminHash = await bcrypt.hash('admin1234', 12);
@@ -14,11 +14,11 @@ async function main() {
 
   // 1. Super Admin
   await prisma.user.upsert({
-    where: { email: 'admin@qrseva.in' },
+    where: { email: 'admin@restrosutra.in' },
     update: {},
     create: {
-      name: 'QRSeva Super Admin',
-      email: 'admin@qrseva.in',
+      name: 'RestroSutra Super Admin',
+      email: 'admin@restrosutra.in',
       phone: '+919900000000',
       passwordHash: adminHash,
       role: UserRole.SUPER_ADMIN,
@@ -419,7 +419,7 @@ async function main() {
     });
     puraniTables.push(table);
 
-    const token = crypto.createHash('sha256').update(`${puraniBranch.id}-${num}-qrseva`).digest('hex').slice(0, 16);
+    const token = crypto.createHash('sha256').update(`${puraniBranch.id}-${num}-restrosutra`).digest('hex').slice(0, 16);
     const targetUrl = `${appUrl}/menu/${puraniBranch.slug}/${num}?token=${token}`;
     const qrDataUrl = await QRCode.toDataURL(targetUrl, { width: 320, margin: 2 });
 
@@ -448,7 +448,7 @@ async function main() {
     });
     mallTables.push(table);
 
-    const token = crypto.createHash('sha256').update(`${mallBranch.id}-${num}-qrseva`).digest('hex').slice(0, 16);
+    const token = crypto.createHash('sha256').update(`${mallBranch.id}-${num}-restrosutra`).digest('hex').slice(0, 16);
     const targetUrl = `${appUrl}/menu/${mallBranch.slug}/${num}?token=${token}`;
     const qrDataUrl = await QRCode.toDataURL(targetUrl, { width: 320, margin: 2 });
 
@@ -751,7 +751,7 @@ async function main() {
     },
   });
 
-  console.log('QRSeva seed completed successfully!');
+  console.log('RestroSutra seed completed successfully!');
 }
 
 main()

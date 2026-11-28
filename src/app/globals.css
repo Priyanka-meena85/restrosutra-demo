@@ -11,6 +11,8 @@
   --accent-green: #1E4D3B;
   --accent-green-bright: #2B6E54;
   --border-warm: rgba(251, 245, 236, 0.12);
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 @theme inline {
@@ -21,11 +23,11 @@
 body {
   background-color: var(--bg-espresso);
   color: var(--text-cream);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .font-display {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-serif);
 }
 
 /* Custom warm scrollbar */

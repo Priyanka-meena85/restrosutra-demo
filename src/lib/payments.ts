@@ -28,7 +28,7 @@ export async function generateUpiQrDataUrl(params: {
     params.payeeName
   )}&am=${params.amount.toFixed(2)}&cu=INR&tr=${encodeURIComponent(
     params.transactionRef
-  )}&tn=${encodeURIComponent(params.note || 'QRSeva Order Payment')}`;
+  )}&tn=${encodeURIComponent(params.note || 'RestroSutra Order Payment')}`;
 
   const qrDataUrl = await QRCode.toDataURL(upiUri, {
     width: 280,
