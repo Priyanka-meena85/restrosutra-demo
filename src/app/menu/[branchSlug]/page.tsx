@@ -1,15 +1,14 @@
 import { use } from 'react';
 import { CustomerMenuExperience } from '@/components/menu/CustomerMenuExperience';
 
-export default function RestaurantMenuPage({
+export default function RestaurantOrBranchMenuPage({
   params,
 }: {
-  params: Promise<{ restaurantSlug: string }>;
+  params: Promise<{ branchSlug: string }>;
 }) {
-  const { restaurantSlug } = use(params);
-  // Map restaurant slug to its flagship branch by default, allowing live branch switching
+  const { branchSlug } = use(params);
   const initialBranchSlug =
-    restaurantSlug === 'spice-garden' ? 'purani-branch' : restaurantSlug;
+    branchSlug === 'spice-garden' ? 'purani-branch' : branchSlug;
 
   return (
     <CustomerMenuExperience
