@@ -169,11 +169,10 @@ export default function LoginPage() {
                   setPassword('');
                 }
               }}
-              className={`rounded-lg py-2 text-xs font-semibold transition ${
-                mode === t.id
-                  ? 'bg-gradient-to-r from-[#FFE29A] to-[#D4AF37] text-[#14110E]'
-                  : 'text-[#D6C7AE] hover:text-[#FFF9ED]'
-              }`}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${mode === t.id
+                ? 'bg-gradient-to-r from-[#FFE29A] to-[#D4AF37] text-[#14110E]'
+                : 'text-[#D6C7AE] hover:text-[#FFF9ED]'
+                }`}
             >
               {t.label}
             </button>
@@ -285,12 +284,11 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   required
                   minLength={mode === 'signup' ? 8 : undefined}
-                  autoComplete="off"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-transparent px-3 py-2.5 text-sm text-[#FFF9ED] outline-none"
                   placeholder={mode === 'signup' ? 'Create a strong password' : '••••••••'}
-                  placeholder="owner@spicegarden.com"
                 />
                 <button
                   type="button"
@@ -326,11 +324,11 @@ export default function LoginPage() {
             </div>
           )}
 
-            {error && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-                {error}
-              </div>
-            )}
+          {error && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"
@@ -342,8 +340,8 @@ export default function LoginPage() {
                 ? 'Creating Restaurant...'
                 : 'Signing in...'
               : mode === 'signup'
-              ? 'Create Restaurant Account (Free Trial)'
-              : 'Sign In to Restro Sutra'}
+                ? 'Create Restaurant Account (Free Trial)'
+                : 'Sign In to Restro Sutra'}
           </button>
         </form>
 
@@ -387,13 +385,14 @@ export default function LoginPage() {
               <div className="truncate text-[10px] text-[#D6C7AE]">admin@restrosutra.in</div>
             </button>
           </div>
+        </div>
 
-        <p className="mt-5 text-center text-xs text-[#D6C7AE]">
-          <Link href="/" className="hover:text-[#F3C669]">
-            ← Back to Home
-          </Link>
-        </p>
+          <p className="mt-5 text-center text-xs text-[#D6C7AE]">
+            <Link href="/" className="hover:text-[#F3C669]">
+              ← Back to Home
+            </Link>
+          </p>
+        </div>
       </div>
-    </div>
-  );
+      );
 }
