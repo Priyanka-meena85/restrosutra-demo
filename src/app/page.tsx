@@ -29,6 +29,7 @@ import {
   GoldDustParticles,
   TiltMenuCard,
 } from '@/components/ui/LuxuryEffects';
+import { Navbar } from '@/components/ui/Navbar';
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -125,34 +126,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] pb-24 md:pb-0 text-[#FFF8E7] scroll-smooth">
-      {/* SECTION 1: STICKY HEADER */}
-      <header className="sticky top-0 z-50 border-b border-[#D4AF37]/20 bg-[#0A0A0A]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="h-9 w-9 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-black shadow-[0_0_16px_rgba(212,175,55,0.4)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.webp" alt="Restro Sutra" width={36} height={36} fetchPriority="high" className="h-full w-full object-cover" />
-            </div>
-            <span className="font-display text-lg font-bold tracking-tight gold-gradient-text">
-              Restro Sutra
-            </span>
-          </Link>
-
-          <nav className="hidden items-center gap-7 text-xs font-semibold text-[#B8AD96] md:flex">
-            <a href="#features" className="hover:text-[#D4AF37] transition">Features</a>
-            <a href="#demo" className="hover:text-[#D4AF37] transition">Demo</a>
-            <a href="#pricing" className="hover:text-[#D4AF37] transition">Pricing</a>
-            <a href="#faq" className="hover:text-[#D4AF37] transition">FAQ</a>
-          </nav>
-
-          <a
-            href="#final-cta"
-            className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-4 py-2 text-xs font-bold text-[#0A0A0A] shadow-[0_0_20px_rgba(212,175,55,0.3)] transition hover:brightness-110"
-          >
-            Free Demo Book Karo
-          </a>
-        </div>
-      </header>
+      <Navbar />
 
       <main>
         {/* SECTION 1: HERO */}
