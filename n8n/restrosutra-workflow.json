@@ -1,8 +1,8 @@
 {
-  "name": "RestroSutra - Order to Google Sheets & WhatsApp Automation",
+  "name": "Restro Sutra - Order to Google Sheets & WhatsApp Automation",
   "nodes": [
     {
-      "name": "RestroSutra Order Webhook",
+      "name": "Restro Sutra Order Webhook",
       "type": "n8n-nodes-base.webhook",
       "position": [240, 300],
       "parameters": {
@@ -38,7 +38,7 @@
     }
   ],
   "connections": {
-    "RestroSutra Order Webhook": {
+    "Restro Sutra Order Webhook": {
       "main": [[{ "node": "Format Order & Customer Data", "type": "main", "index": 0 }]]
     },
     "Format Order & Customer Data": {
