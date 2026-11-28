@@ -20,12 +20,13 @@ export function dbErrorResponse(err: unknown, fallbackMessage = 'Internal server
   if (
     msg.includes("Can't reach database server") ||
     msg.includes('ECONNREFUSED') ||
-    msg.includes('does not exist')
+    msg.includes('does not exist') ||
+    msg.includes('Environment variable not found: DATABASE_URL')
   ) {
     return NextResponse.json(
       {
         error:
-          'Database not connected or not initialized. Start PostgreSQL and run: npx prisma db push && npm run db:seed',
+          'Database not configured or unreachable. Set DATABASE_URL & DIRECT_URL in Environment Variables.',
       },
       { status: 503 }
     );
