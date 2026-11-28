@@ -26,7 +26,7 @@ export async function proxy(req: NextRequest) {
 
   const token = await getToken({
     req,
-    secret: process.env.NEXTAUTH_SECRET,
+    secret: process.env.NEXTAUTH_SECRET || 'restrosutra-dev-secret-change-in-production-2026',
   });
 
   if (!token) {

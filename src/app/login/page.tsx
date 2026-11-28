@@ -2,14 +2,12 @@
 
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { KeyRound, Mail, Sparkles, User, Store, MapPin, Phone, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 
 type AuthMode = 'password' | 'otp' | 'signup';
 
 export default function LoginPage() {
-  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>('password');
   const [email, setEmail] = useState('owner@spicegarden.com');
   const [password, setPassword] = useState('demo1234');
@@ -29,10 +27,14 @@ export default function LoginPage() {
 
   const routeByEmailOrRole = (targetEmail: string) => {
     const lower = targetEmail.toLowerCase();
-    if (lower.includes('kitchen')) router.push('/kitchen');
-    else if (lower.includes('ali') || lower.includes('ravi')) router.push('/waiter');
-    else if (lower.includes('admin@restrosutra')) router.push('/admin');
-    else router.push('/dashboard');
+    const path = lower.includes('kitchen')
+      ? '/kitchen'
+      : lower.includes('ali') || lower.includes('ravi')
+      ? '/waiter'
+      : lower.includes('admin@restrosutra')
+      ? '/admin'
+      : '/dashboard';
+    window.location.href = `${window.location.origin}${path}`;
   };
 
   const handleRequestOtp = async () => {
@@ -93,7 +95,7 @@ export default function LoginPage() {
           setError('Account created! Please sign in.');
           return;
         }
-        router.push('/dashboard');
+        window.location.href = `${window.location.origin}/dashboard`;
         return;
       } catch {
         setLoading(false);
@@ -387,12 +389,12 @@ export default function LoginPage() {
           </div>
         </div>
 
-          <p className="mt-5 text-center text-xs text-[#D6C7AE]">
-            <Link href="/" className="hover:text-[#F3C669]">
-              ← Back to Home
-            </Link>
-          </p>
-        </div>
+        <p className="mt-5 text-center text-xs text-[#D6C7AE]">
+          <Link href="/" className="hover:text-[#F3C669]">
+            ← Back to Home
+          </Link>
+        </p>
       </div>
-      );
+    </div>
+  );
 }
