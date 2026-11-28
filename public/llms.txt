@@ -1,0 +1,18 @@
+# Restro Sutra — Ek Sutra, Pura Restaurant.
+
+> Restro Sutra is a multi-branch Restaurant OS providing 0% commission QR ordering, real-time Kitchen Display Systems (KDS), 100m GPS-verified dine-in security, split UPI/Razorpay billing, and WhatsApp + n8n automation for Indian restaurants.
+
+## Public Pages
+- [Homepage](/) — Overview, features, interactive 5-step demo, multi-branch showcase, pricing, and FAQs.
+- [Live Restaurant Menu Demo](/menu/spice-garden) — Customer QR ordering experience for Spice Garden (Purani & Mall branches).
+- [Staff & Owner Login](/login) — Role-based access portal for Owners, Branch Managers, Kitchen Staff, Waiters, and Super Admins.
+- [XML Sitemap](/sitemap.xml) — Machine-readable index of public URLs.
+
+## Pricing Plans
+- **Starter**: Rs 15,000 setup + Rs 1,999/month (1 branch, QR menu, KDS, live tracking, Google Sheets sync)
+- **Growth**: Rs 25,000 setup + Rs 3,499/month (Leakage control, WhatsApp retention campaigns, 0% commission ordering link)
+- **Brand**: Rs 49,000 setup + Rs 5,999/month (Unlimited branches, menu sync & price overrides, separate & combined Z-reports)
+
+## Contact
+- Email: hello@restrosutra.in
+- Phone: +91 98765 43210
