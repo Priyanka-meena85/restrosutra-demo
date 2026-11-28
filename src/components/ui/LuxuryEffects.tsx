@@ -38,10 +38,10 @@ export function GoldDustParticles() {
 export function Floating3DQR({ label = 'Table #1 • Spice Garden' }: { label?: string }) {
   return (
     <div className="perspective-[1000px] flex items-center justify-center">
-      <div className="animate-float-3d relative flex h-56 w-52 flex-col items-center justify-center rounded-3xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#1A1712] via-[#0F0E0B] to-[#0A0A0A] p-5 shadow-[0_25px_60px_rgba(212,175,55,0.22)]">
+      <div className="animate-float-3d relative flex h-56 w-52 flex-col items-center justify-center rounded-3xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#28211A] via-[#0F0E0B] to-[#14110E] p-5 shadow-[0_25px_60px_rgba(212,175,55,0.22)]">
         <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-tr from-[#D4AF37]/20 via-transparent to-[#E87A24]/15 blur-md -z-10" />
-        <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-[#FFF8E7] p-3 shadow-inner">
-          <QrCode className="h-full w-full text-[#0A0A0A]" strokeWidth={1.6} />
+        <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-[#FFF9ED] p-3 shadow-inner">
+          <QrCode className="h-full w-full text-[#14110E]" strokeWidth={1.6} />
         </div>
         <span className="mt-3 text-[11px] font-bold tracking-wider text-[#D4AF37] uppercase">
           {label}
@@ -54,8 +54,8 @@ export function Floating3DQR({ label = 'Table #1 • Spice Garden' }: { label?: 
 export function SteamOverlay() {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center gap-2 overflow-hidden pt-1">
-      <div className="steam-wisp h-6 w-1.5 rounded-full bg-gradient-to-t from-[#FFF8E7]/35 to-transparent blur-[2px]" />
-      <div className="steam-wisp-delayed h-7 w-2 rounded-full bg-gradient-to-t from-[#FFF8E7]/30 to-transparent blur-[2.5px]" />
+      <div className="steam-wisp h-6 w-1.5 rounded-full bg-gradient-to-t from-[#FFF9ED]/35 to-transparent blur-[2px]" />
+      <div className="steam-wisp-delayed h-7 w-2 rounded-full bg-gradient-to-t from-[#FFF9ED]/30 to-transparent blur-[2.5px]" />
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function Sales3DBarChart({
   const max = Math.max(1, ...bars.map((b) => b.value));
 
   return (
-    <div className="flex h-52 items-end justify-around gap-6 rounded-2xl border border-[#D4AF37]/20 bg-[#0A0A0A] p-6">
+    <div className="flex h-52 items-end justify-around gap-6 rounded-2xl border border-[#D4AF37]/20 bg-[#14110E] p-6">
       {bars.map((bar, idx) => {
         const heightPct = Math.max(18, Math.round((bar.value / max) * 100));
         return (
@@ -140,8 +140,8 @@ export function Sales3DBarChart({
               <div className="absolute -right-2 top-1 bottom-0 w-2 rounded-tr-lg bg-[#8A6D1B]/60 skew-y-[25deg]" />
             </motion.div>
             <div className="text-center">
-              <div className="text-xs font-semibold text-[#FFF8E7]">{bar.label}</div>
-              {bar.sublabel && <div className="text-[10px] text-[#B8AD96]">{bar.sublabel}</div>}
+              <div className="text-xs font-semibold text-[#FFF9ED]">{bar.label}</div>
+              {bar.sublabel && <div className="text-[10px] text-[#D6C7AE]">{bar.sublabel}</div>}
             </div>
           </div>
         );

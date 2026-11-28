@@ -86,7 +86,7 @@ export default function CustomersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="CRM & WhatsApp" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
@@ -95,7 +95,7 @@ export default function CustomersPage() {
             <h1 className="font-display text-3xl font-bold gold-gradient-text">
               Customers, Google Sheets Sync &amp; WhatsApp Automation
             </h1>
-            <p className="text-xs text-[#B8AD96]">
+            <p className="text-xs text-[#D6C7AE]">
               Auto-synced via n8n webhook • 3-Day SAVE20 • 15-Day Winback • Birthday Free Dessert
             </p>
           </div>
@@ -113,7 +113,7 @@ export default function CustomersPage() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* WhatsApp Campaigns */}
-          <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5">
+          <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5">
             <h2 className="flex items-center gap-2 font-display text-xl font-bold">
               <MessageSquare className="h-5 w-5 text-[#D4AF37]" />
               Automated WhatsApp Campaigns
@@ -122,13 +122,13 @@ export default function CustomersPage() {
               {campaigns.map((c) => (
                 <div
                   key={c.id}
-                  className="rounded-xl border border-[#D4AF37]/15 bg-[#0A0A0A] p-4 text-xs"
+                  className="rounded-xl border border-[#D4AF37]/15 bg-[#14110E] p-4 text-xs"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[#D4AF37]">{c.name}</span>
-                    <span className="text-[#B8AD96]">Sent: {c.sentCount}</span>
+                    <span className="text-[#D6C7AE]">Sent: {c.sentCount}</span>
                   </div>
-                  <p className="mt-1.5 text-[#FFF8E7]/90">&ldquo;{c.message}&rdquo;</p>
+                  <p className="mt-1.5 text-[#FFF9ED]/90">&ldquo;{c.message}&rdquo;</p>
                   <button
                     onClick={() => runCampaign(c.id)}
                     className="mt-3 rounded-lg bg-[#0B3D2E] px-3.5 py-1.5 text-[11px] font-bold text-emerald-200"
@@ -141,20 +141,20 @@ export default function CustomersPage() {
           </div>
 
           {/* WhatsApp Order Simulator */}
-          <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5">
+          <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5">
             <h2 className="font-display text-xl font-bold">WhatsApp Order-to-Kitchen Bot</h2>
-            <p className="mt-1 text-xs text-[#B8AD96]">
+            <p className="mt-1 text-xs text-[#D6C7AE]">
               Incoming WhatsApp text orders automatically parse items and appear in the same Kitchen Display queue as dine-in.
             </p>
             <textarea
               rows={3}
               value={waText}
               onChange={(e) => setWaText(e.target.value)}
-              className="mt-3 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] p-3 text-sm outline-none"
+              className="mt-3 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] p-3 text-sm outline-none"
             />
             <button
               onClick={simulateWhatsAppOrder}
-              className="mt-3 flex items-center gap-2 rounded-xl bg-[#E87A24] px-5 py-2.5 text-xs font-bold text-[#0A0A0A]"
+              className="mt-3 flex items-center gap-2 rounded-xl bg-[#E87A24] px-5 py-2.5 text-xs font-bold text-[#14110E]"
             >
               <Send className="h-4 w-4" /> Send WhatsApp Order to Kitchen
             </button>
@@ -162,14 +162,14 @@ export default function CustomersPage() {
         </div>
 
         {/* Customer CRM Table */}
-        <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] overflow-hidden">
+        <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] overflow-hidden">
           <div className="flex items-center gap-2 border-b border-[#D4AF37]/15 px-5 py-4">
             <Users className="h-4 w-4 text-[#D4AF37]" />
             <h2 className="font-display text-lg font-bold">Customer Directory ({customers.length})</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#1A1712] text-[#B8AD96]">
+              <thead className="bg-[#28211A] text-[#D6C7AE]">
                 <tr>
                   <th className="p-3.5">Name</th>
                   <th className="p-3.5">Phone</th>
@@ -183,11 +183,11 @@ export default function CustomersPage() {
                 {customers.map((c) => (
                   <tr key={c.id}>
                     <td className="p-3.5 font-semibold">{c.name || 'Guest'}</td>
-                    <td className="p-3.5 text-[#B8AD96]">{c.phone}</td>
+                    <td className="p-3.5 text-[#D6C7AE]">{c.phone}</td>
                     <td className="p-3.5">{c.totalVisits}</td>
                     <td className="p-3.5 font-bold text-[#D4AF37]">Rs {c.totalSpent}</td>
                     <td className="p-3.5">{c.favoriteDish || '—'}</td>
-                    <td className="p-3.5 text-[#B8AD96]">
+                    <td className="p-3.5 text-[#D6C7AE]">
                       {new Date(c.lastVisitAt).toLocaleDateString('en-IN')}
                     </td>
                   </tr>

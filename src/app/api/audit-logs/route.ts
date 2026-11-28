@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { UserRole } from '@prisma/client';
 
@@ -18,11 +18,15 @@ export async function GET() {
       ? { restaurantId: session.user.restaurantId! }
       : { branchId: session.user.branchId! };
 
-  const logs = await prisma.auditLog.findMany({
-    where,
-    orderBy: { createdAt: 'desc' },
-    take: 50,
-  });
+  try {
+    const logs = await prisma.auditLog.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
 
-  return NextResponse.json({ logs });
+    return NextResponse.json({ logs });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load audit logs');
+  }
 }

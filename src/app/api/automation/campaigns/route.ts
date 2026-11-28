@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { sendWhatsAppMessage } from '@/lib/automation';
 import { CampaignType, UserRole } from '@prisma/client';
@@ -15,19 +15,23 @@ export async function GET() {
   const restaurantId = session.user.restaurantId;
   if (!restaurantId) return NextResponse.json({ campaigns: [], customers: [] });
 
-  const [campaigns, customers] = await Promise.all([
-    prisma.whatsappCampaign.findMany({
-      where: { restaurantId },
-      orderBy: { createdAt: 'asc' },
-    }),
-    prisma.customer.findMany({
-      where: { restaurantId },
-      orderBy: { lastVisitAt: 'desc' },
-      take: 50,
-    }),
-  ]);
+  try {
+    const [campaigns, customers] = await Promise.all([
+      prisma.whatsappCampaign.findMany({
+        where: { restaurantId },
+        orderBy: { createdAt: 'asc' },
+      }),
+      prisma.customer.findMany({
+        where: { restaurantId },
+        orderBy: { lastVisitAt: 'desc' },
+        take: 50,
+      }),
+    ]);
 
-  return NextResponse.json({ campaigns, customers });
+    return NextResponse.json({ campaigns, customers });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load campaigns');
+  }
 }
 
 export async function POST(req: NextRequest) {

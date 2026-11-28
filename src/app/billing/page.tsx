@@ -89,7 +89,7 @@ export default function BillingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Billing & Z-Reports" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
@@ -98,7 +98,7 @@ export default function BillingPage() {
             <h1 className="font-display text-3xl font-bold gold-gradient-text">
               Billing, Split Payments &amp; Branch Z-Reports
             </h1>
-            <p className="text-xs text-[#B8AD96]">
+            <p className="text-xs text-[#D6C7AE]">
               Separate GST, UPI ID &amp; Cash Drawer per branch + Combined Night Total
             </p>
           </div>
@@ -120,7 +120,7 @@ export default function BillingPage() {
           </div>
         )}
 
-        <div className="rounded-3xl border border-[#D4AF37]/35 bg-[#12110E] p-6">
+        <div className="rounded-3xl border border-[#D4AF37]/35 bg-[#1E1914] p-6">
           <div className="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
             Combined Z-Report Total
           </div>
@@ -131,25 +131,25 @@ export default function BillingPage() {
 
         <div className="grid gap-5 md:grid-cols-2">
           {reports.map((z) => (
-            <div key={z.branchId} className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5">
+            <div key={z.branchId} className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl font-bold">{z.branchName} Z-Report</h2>
                 <span className="text-sm font-bold text-[#D4AF37]">
                   Rs {z.totalSale.toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="mt-3 space-y-1.5 text-xs text-[#B8AD96]">
+              <div className="mt-3 space-y-1.5 text-xs text-[#D6C7AE]">
                 <div>GSTIN: {z.gstNumber || 'Not set'}</div>
                 <div>UPI ID: {z.upiId || 'Not set'}</div>
-                <div className="flex justify-between pt-2 text-[#FFF8E7]">
+                <div className="flex justify-between pt-2 text-[#FFF9ED]">
                   <span>UPI</span>
                   <span>Rs {z.upiSale.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="flex justify-between text-[#FFF8E7]">
+                <div className="flex justify-between text-[#FFF9ED]">
                   <span>Cash (Drawer: Rs {z.cashDrawer.toLocaleString('en-IN')})</span>
                   <span>Rs {z.cashSale.toLocaleString('en-IN')}</span>
                 </div>
-                <div className="flex justify-between text-[#FFF8E7]">
+                <div className="flex justify-between text-[#FFF9ED]">
                   <span>Card</span>
                   <span>Rs {z.cardSale.toLocaleString('en-IN')}</span>
                 </div>
@@ -159,7 +159,7 @@ export default function BillingPage() {
         </div>
 
         {/* Unbilled Orders Split Settlement */}
-        <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5">
+        <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">
             <Receipt className="h-5 w-5 text-[#E87A24]" />
             Unbilled / Pending Settlement Orders ({unbilled.length})
@@ -168,11 +168,11 @@ export default function BillingPage() {
             {unbilled.map((o) => (
               <div
                 key={o.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#0A0A0A] p-3.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#14110E] p-3.5 text-xs"
               >
                 <div>
                   <span className="font-bold text-[#D4AF37]">Order #{o.orderNumber}</span>
-                  <span className="ml-2 text-[#B8AD96]">({o.status})</span>
+                  <span className="ml-2 text-[#D6C7AE]">({o.status})</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-bold flex items-center gap-1">
@@ -180,7 +180,7 @@ export default function BillingPage() {
                   </span>
                   <button
                     onClick={() => settleHalfSplit(o)}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#E87A24] px-3 py-1.5 font-bold text-[#0A0A0A]"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#E87A24] px-3 py-1.5 font-bold text-[#14110E]"
                   >
                     <Split className="h-3.5 w-3.5" /> Settle 50/50 UPI + Cash
                   </button>

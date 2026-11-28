@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { isSafeExternalUrl, sanitizeText, verifySameOrigin } from '@/lib/security';
@@ -34,14 +34,18 @@ export async function GET() {
   const restaurantId = session.user.restaurantId;
   if (!restaurantId) return NextResponse.json({ items: [], overrides: [] });
 
-  const menus = await prisma.menu.findMany({
-    where: { restaurantId },
-    include: { items: { include: { customizations: true, branchOverride: true } } },
-  });
+  try {
+    const menus = await prisma.menu.findMany({
+      where: { restaurantId },
+      include: { items: { include: { customizations: true, branchOverride: true } } },
+    });
 
-  return NextResponse.json({
-    items: menus.flatMap((m) => m.items),
-  });
+    return NextResponse.json({
+      items: menus.flatMap((m) => m.items),
+    });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load menu items');
+  }
 }
 
 export async function POST(req: NextRequest) {

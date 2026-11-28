@@ -125,7 +125,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pb-24 md:pb-0 text-[#FFF8E7] scroll-smooth">
+    <div className="min-h-screen bg-[#14110E] pb-24 md:pb-0 text-[#FFF9ED] scroll-smooth">
       <Navbar />
 
       <main>
@@ -144,18 +144,18 @@ export default function HomePage() {
                   SPICE GARDEN ME LIVE CHAL RAHA HAI
                 </div>
 
-                <h1 className="font-display mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-[#FFF8E7] sm:text-6xl">
+                <h1 className="font-display mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-[#FFF9ED] sm:text-6xl">
                   Ek QR Se Pura Restaurant Chalega.
                 </h1>
 
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-[#B8AD96] sm:text-lg">
+                <p className="mt-4 max-w-xl text-base leading-relaxed text-[#D6C7AE] sm:text-lg">
                   Paper chit band. Leakage band. Zomato ko 25% commission band.
                 </p>
 
                 <div className="mt-7">
                   <Link
                     href="/menu/spice-garden"
-                    className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-7 py-3.5 text-sm font-bold text-[#0A0A0A] shadow-[0_10px_30px_rgba(212,175,55,0.3)] transition hover:brightness-110"
+                    className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-7 py-3.5 text-sm font-bold text-[#14110E] shadow-[0_10px_30px_rgba(212,175,55,0.3)] transition hover:brightness-110"
                   >
                     Live Demo Dekho
                     <ArrowRight className="h-4 w-4" />
@@ -176,10 +176,10 @@ export default function HomePage() {
               >
                 <Floating3DQR label="Scan Table #1 QR" />
 
-                <div className="w-full max-w-[270px] rounded-[2rem] border-2 border-[#D4AF37]/40 bg-[#12110E] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.75)]">
+                <div className="w-full max-w-[270px] rounded-[2rem] border-2 border-[#D4AF37]/40 bg-[#1E1914] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.75)]">
                   <div className="flex items-center justify-between border-b border-[#D4AF37]/15 pb-2.5">
                     <div>
-                      <div className="font-display text-sm font-bold text-[#FFF8E7]">Spice Garden</div>
+                      <div className="font-display text-sm font-bold text-[#FFF9ED]">Spice Garden</div>
                       <div className="text-[10px] text-[#D4AF37]">Table #1 • Live Menu</div>
                     </div>
                     <span className="rounded-full bg-[#0B3D2E] px-2 py-0.5 text-[10px] font-bold text-emerald-300">
@@ -195,7 +195,7 @@ export default function HomePage() {
                     ].map((dish) => (
                       <div
                         key={dish.name}
-                        className="flex items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#0A0A0A] p-2.5"
+                        className="flex items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#14110E] p-2.5"
                       >
                         <div>
                           <div className="flex items-center gap-1.5 text-xs font-semibold">
@@ -209,7 +209,7 @@ export default function HomePage() {
                         </div>
                         <Link
                           href="/menu/spice-garden"
-                          className="rounded-lg bg-[#E87A24] px-2.5 py-1 text-[10px] font-bold text-[#0A0A0A]"
+                          className="rounded-lg bg-[#E87A24] px-2.5 py-1 text-[10px] font-bold text-[#14110E]"
                         >
                           + Add
                         </Link>
@@ -250,13 +250,13 @@ export default function HomePage() {
             ].map((card) => (
               <div
                 key={card.tag}
-                className="rounded-2xl border border-red-500/40 bg-[#12110E] p-6 shadow-[0_0_28px_rgba(239,68,68,0.16)]"
+                className="rounded-2xl border border-red-500/40 bg-[#1E1914] p-6 shadow-[0_0_28px_rgba(239,68,68,0.16)]"
               >
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-3 py-1 text-xs font-bold text-red-400">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   {card.tag}
                 </div>
-                <p className="font-display mt-4 text-xl font-semibold text-[#FFF8E7]">
+                <p className="font-display mt-4 text-xl font-semibold text-[#FFF9ED]">
                   &ldquo;{card.text}&rdquo;
                 </p>
               </div>
@@ -269,7 +269,7 @@ export default function HomePage() {
             </p>
             <Link
               href="/menu/spice-garden"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#0A0A0A]"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#14110E]"
             >
               System Live Dekho <ArrowRight className="h-4 w-4" />
             </Link>
@@ -277,7 +277,7 @@ export default function HomePage() {
         </section>
 
         {/* SECTION 3: HOW IT WORKS */}
-        <section id="demo" className="border-y border-[#D4AF37]/15 bg-[#12110E]/50 py-16">
+        <section id="demo" className="border-y border-[#D4AF37]/15 bg-[#1E1914]/50 py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">
               Sirf 5 Steps Me Pura Restaurant
@@ -286,12 +286,12 @@ export default function HomePage() {
             <div className="mt-10 grid items-center gap-10 lg:grid-cols-2">
               {/* Left: Interactive Phone Mockup */}
               <div className="flex flex-col items-center">
-                <div className="w-full max-w-sm rounded-[2rem] border-2 border-[#D4AF37]/45 bg-[#0A0A0A] p-6 shadow-2xl">
+                <div className="w-full max-w-sm rounded-[2rem] border-2 border-[#D4AF37]/45 bg-[#14110E] p-6 shadow-2xl">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="rounded-full bg-[#D4AF37] px-3 py-0.5 font-bold text-[#0A0A0A]">
+                    <span className="rounded-full bg-[#D4AF37] px-3 py-0.5 font-bold text-[#14110E]">
                       {currentStep.badge}
                     </span>
-                    <span className="text-[#B8AD96]">Restro Sutra Flow</span>
+                    <span className="text-[#D6C7AE]">Restro Sutra Flow</span>
                   </div>
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -300,13 +300,13 @@ export default function HomePage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.25 }}
-                      className="mt-5 rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5"
+                      className="mt-5 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5"
                     >
                       <div className="font-display text-xl font-bold text-[#D4AF37]">
                         {currentStep.screenTitle}
                       </div>
-                      <p className="mt-2 text-sm text-[#FFF8E7]">{currentStep.screenBody}</p>
-                      <p className="mt-3 text-xs text-[#B8AD96]">{currentStep.subtitle}</p>
+                      <p className="mt-2 text-sm text-[#FFF9ED]">{currentStep.screenBody}</p>
+                      <p className="mt-3 text-xs text-[#D6C7AE]">{currentStep.subtitle}</p>
                     </motion.div>
                   </AnimatePresence>
 
@@ -316,8 +316,8 @@ export default function HomePage() {
                         key={s.step}
                         onClick={() => setActiveStep(idx)}
                         className={`rounded-lg py-2 text-[11px] font-bold transition ${activeStep === idx
-                          ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                          : 'bg-[#12110E] text-[#B8AD96] hover:text-[#FFF8E7]'
+                          ? 'bg-[#D4AF37] text-[#14110E]'
+                          : 'bg-[#1E1914] text-[#D6C7AE] hover:text-[#FFF9ED]'
                           }`}
                       >
                         S{s.step}
@@ -353,21 +353,21 @@ export default function HomePage() {
                 ].map((b) => (
                   <div
                     key={b.title}
-                    className="flex items-start gap-4 rounded-2xl border border-[#D4AF37]/20 bg-[#0A0A0A] p-4"
+                    className="flex items-start gap-4 rounded-2xl border border-[#D4AF37]/20 bg-[#14110E] p-4"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#D4AF37]">
                       <b.icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-[#FFF8E7]">{b.title}</h3>
-                      <p className="mt-0.5 text-xs text-[#B8AD96]">{b.desc}</p>
+                      <h3 className="font-semibold text-[#FFF9ED]">{b.title}</h3>
+                      <p className="mt-0.5 text-xs text-[#D6C7AE]">{b.desc}</p>
                     </div>
                   </div>
                 ))}
 
                 <Link
                   href="/kitchen"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#0A0A0A]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#14110E]"
                 >
                   Kitchen Screen Live Dekho <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -382,7 +382,7 @@ export default function HomePage() {
             <h2 className="font-display text-3xl font-bold sm:text-4xl">
               Raat Ko Ghar Baithe Dekho, Aaj Kitna Bika.
             </h2>
-            <p className="mt-2 text-sm text-[#B8AD96]">
+            <p className="mt-2 text-sm text-[#D6C7AE]">
               Cash / UPI / Card - Sab Alag Alag Dikhga. Koi Leakage Nahi.
             </p>
           </div>
@@ -390,28 +390,28 @@ export default function HomePage() {
           <motion.div
             whileHover={{ rotateX: 2, rotateY: -2, y: -5 }}
             transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-            className="mt-10 rounded-3xl border border-[#D4AF37]/40 bg-[#12110E] p-6 sm:p-8 shadow-[0_25px_70px_rgba(212,175,55,0.12)]"
+            className="mt-10 rounded-3xl border border-[#D4AF37]/40 bg-[#1E1914] p-6 sm:p-8 shadow-[0_25px_70px_rgba(212,175,55,0.12)]"
           >
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#0A0A0A] p-4">
-                <div className="text-xs text-[#B8AD96]">Total Sale Today</div>
+              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#14110E] p-4">
+                <div className="text-xs text-[#D6C7AE]">Total Sale Today</div>
                 <div className="font-display mt-1 text-3xl font-bold text-[#D4AF37]">
                   <AnimatedCounter value={90600} />
                 </div>
-                <div className="mt-1 text-[11px] text-[#B8AD96]">
+                <div className="mt-1 text-[11px] text-[#D6C7AE]">
                   Mall Rs 52,180 • Purani Rs 38,420
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#0A0A0A] p-4">
-                <div className="flex items-center justify-between text-xs text-[#B8AD96]">
+              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#14110E] p-4">
+                <div className="flex items-center justify-between text-xs text-[#D6C7AE]">
                   <span>Top Dish</span>
                   <TrendingUp className="h-4 w-4 text-emerald-400" />
                 </div>
                 <div className="font-display mt-1 text-xl font-bold">Chicken Biryani</div>
                 <div className="mt-1 text-xs font-semibold text-[#D4AF37]">142 plates</div>
               </div>
-              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#0A0A0A] p-4">
-                <div className="flex items-center justify-between text-xs text-[#B8AD96]">
+              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#14110E] p-4">
+                <div className="flex items-center justify-between text-xs text-[#D6C7AE]">
                   <span>Fastest Staff</span>
                   <Award className="h-4 w-4 text-[#D4AF37]" />
                 </div>
@@ -421,12 +421,12 @@ export default function HomePage() {
               <div className="rounded-2xl border border-[#0B3D2E] bg-[#0B3D2E]/35 p-4">
                 <div className="text-xs text-emerald-300">Leakage Control</div>
                 <div className="font-display mt-1 text-xl font-bold">0 Unbilled</div>
-                <div className="mt-1 text-xs text-[#FFF8E7]/80">100% Kitchen-to-Bill Match</div>
+                <div className="mt-1 text-xs text-[#FFF9ED]/80">100% Kitchen-to-Bill Match</div>
               </div>
             </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-[#D4AF37]/15 bg-[#0A0A0A] p-4 text-xs">
+              <div className="rounded-2xl border border-[#D4AF37]/15 bg-[#14110E] p-4 text-xs">
                 <div className="font-bold text-[#D4AF37] uppercase tracking-wider mb-2">
                   Live Orders
                 </div>
@@ -441,7 +441,7 @@ export default function HomePage() {
                   </div>
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#D4AF37]/15 bg-[#0A0A0A] p-4 text-xs">
+              <div className="rounded-2xl border border-[#D4AF37]/15 bg-[#14110E] p-4 text-xs">
                 <div className="font-bold text-[#D4AF37] uppercase tracking-wider mb-2">
                   Table Status
                 </div>
@@ -449,7 +449,7 @@ export default function HomePage() {
                   {['T1 OCC', 'T2 BILL', 'T3 OCC', 'T4 FREE', 'T5 FREE', 'T6 FREE'].map((t) => (
                     <div
                       key={t}
-                      className="rounded-lg border border-[#D4AF37]/20 bg-[#12110E] py-2 font-bold text-[10px]"
+                      className="rounded-lg border border-[#D4AF37]/20 bg-[#1E1914] py-2 font-bold text-[10px]"
                     >
                       {t}
                     </div>
@@ -461,7 +461,7 @@ export default function HomePage() {
             <div className="mt-6 text-center">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-6 py-3 text-xs font-bold text-[#0A0A0A]"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-6 py-3 text-xs font-bold text-[#14110E]"
               >
                 Open Live Owner Dashboard <ArrowRight className="h-4 w-4" />
               </Link>
@@ -470,11 +470,11 @@ export default function HomePage() {
         </section>
 
         {/* SECTION 5: WHATSAPP WAPAS-BULAO */}
-        <section className="border-y border-[#D4AF37]/15 bg-[#12110E]/50 py-16">
+        <section className="border-y border-[#D4AF37]/15 bg-[#1E1914]/50 py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="grid items-center gap-10 lg:grid-cols-2">
               {/* Left: WhatsApp Chat UI Mockup */}
-              <div className="rounded-3xl border border-[#0B3D2E] bg-[#0A0A0A] p-5 shadow-2xl">
+              <div className="rounded-3xl border border-[#0B3D2E] bg-[#14110E] p-5 shadow-2xl">
                 <div className="flex items-center gap-2.5 border-b border-[#D4AF37]/15 pb-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B3D2E] text-emerald-300">
                     <MessageSquare className="h-4 w-4" />
@@ -485,15 +485,15 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="mt-4 space-y-3 text-xs">
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#0B3D2E]/70 p-3 text-[#FFF8E7]">
+                  <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#0B3D2E]/70 p-3 text-[#FFF9ED]">
                     <div className="text-[10px] font-bold text-[#D4AF37] mb-1">3 Days After Visit</div>
                     &ldquo;Aapne Paneer Tikka try kiya tha, aaj 20% OFF - Code SAVE20&rdquo;
                   </div>
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#0B3D2E]/70 p-3 text-[#FFF8E7]">
+                  <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#0B3D2E]/70 p-3 text-[#FFF9ED]">
                     <div className="text-[10px] font-bold text-[#D4AF37] mb-1">Birthday Automation</div>
                     &ldquo;Janamdin Mubarak! Aaj Spice Garden par Free Dessert paayein.&rdquo;
                   </div>
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#0B3D2E]/70 p-3 text-[#FFF8E7]">
+                  <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#0B3D2E]/70 p-3 text-[#FFF9ED]">
                     <div className="text-[10px] font-bold text-[#D4AF37] mb-1">15 Din Baad</div>
                     &ldquo;Humne aapko miss kiya! Wapas aaiye aur special combo enjoy karein.&rdquo;
                   </div>
@@ -508,7 +508,7 @@ export default function HomePage() {
                 <p className="mt-3 text-base text-[#D4AF37] font-semibold">
                   Naya customer lane me Rs 500 lagta hai, purane ko wapas bulane me Rs 0.
                 </p>
-                <ul className="mt-5 space-y-3 text-sm text-[#FFF8E7]/90">
+                <ul className="mt-5 space-y-3 text-sm text-[#FFF9ED]/90">
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 text-emerald-400" />
                     Own Ordering Link - 0% Commission, No Zomato/Swiggy
@@ -520,7 +520,7 @@ export default function HomePage() {
                 </ul>
                 <Link
                   href="/customers"
-                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#0A0A0A]"
+                  className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#14110E]"
                 >
                   WhatsApp Automation Dekho <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -558,7 +558,7 @@ export default function HomePage() {
             ].map((b) => (
               <TiltMenuCard
                 key={b.name}
-                className="rounded-2xl border border-[#D4AF37]/30 bg-[#12110E] p-6"
+                className="rounded-2xl border border-[#D4AF37]/30 bg-[#1E1914] p-6"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -569,8 +569,8 @@ export default function HomePage() {
                     {b.sale}
                   </span>
                 </div>
-                <div className="mt-4 space-y-2 text-xs text-[#B8AD96]">
-                  <div className="text-[#FFF8E7] font-semibold">{b.paneer}</div>
+                <div className="mt-4 space-y-2 text-xs text-[#D6C7AE]">
+                  <div className="text-[#FFF9ED] font-semibold">{b.paneer}</div>
                   <div className={b.avail ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
                     {b.biryani}
                   </div>
@@ -580,14 +580,14 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-3 text-xs text-[#FFF8E7]/90">
-            <div className="rounded-xl border border-[#D4AF37]/15 bg-[#12110E] p-3.5">
+          <div className="mt-8 grid gap-3 sm:grid-cols-3 text-xs text-[#FFF9ED]/90">
+            <div className="rounded-xl border border-[#D4AF37]/15 bg-[#1E1914] p-3.5">
               ✓ Menu Sync Ek Baar Banao, Sab Jagah Live
             </div>
-            <div className="rounded-xl border border-[#D4AF37]/15 bg-[#12110E] p-3.5">
+            <div className="rounded-xl border border-[#D4AF37]/15 bg-[#1E1914] p-3.5">
               ✓ Staff Sirf Apni Branch Dekhega
             </div>
-            <div className="rounded-xl border border-[#D4AF37]/15 bg-[#12110E] p-3.5">
+            <div className="rounded-xl border border-[#D4AF37]/15 bg-[#1E1914] p-3.5">
               ✓ 3rd Branch 1 Click Me Add
             </div>
           </div>
@@ -595,7 +595,7 @@ export default function HomePage() {
           <div className="mt-8 text-center">
             <Link
               href="/branches"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-6 py-3 text-xs font-bold text-[#0A0A0A]"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-6 py-3 text-xs font-bold text-[#14110E]"
             >
               Multi-Branch Control Dekho <ArrowRight className="h-4 w-4" />
             </Link>
@@ -603,7 +603,7 @@ export default function HomePage() {
         </section>
 
         {/* SECTION 7: PRICING */}
-        <section id="pricing" className="border-y border-[#D4AF37]/15 bg-[#12110E]/50 py-16">
+        <section id="pricing" className="border-y border-[#D4AF37]/15 bg-[#1E1914]/50 py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">
               Simple Pricing, Koi Chupa Hua Charge Nahi
@@ -611,11 +611,11 @@ export default function HomePage() {
 
             <div className="mt-10 grid items-center gap-6 md:grid-cols-3">
               {/* Starter */}
-              <div className="rounded-3xl border border-[#D4AF37]/25 bg-[#0A0A0A] p-7">
+              <div className="rounded-3xl border border-[#D4AF37]/25 bg-[#14110E] p-7">
                 <h3 className="font-display text-2xl font-bold">Starter</h3>
                 <div className="mt-4 font-display text-3xl font-bold text-[#D4AF37]">Rs 1,999/mo</div>
-                <div className="text-xs text-[#B8AD96]">+ Rs 15,000 Setup</div>
-                <ul className="mt-5 space-y-2.5 text-xs text-[#FFF8E7]/90">
+                <div className="text-xs text-[#D6C7AE]">+ Rs 15,000 Setup</div>
+                <ul className="mt-5 space-y-2.5 text-xs text-[#FFF9ED]/90">
                   <li>✓ QR Menu + Table Ordering</li>
                   <li>✓ Kitchen Display (KDS)</li>
                   <li>✓ Live Order Tracking</li>
@@ -630,14 +630,14 @@ export default function HomePage() {
               </div>
 
               {/* Growth - Best Seller */}
-              <div className="relative rounded-3xl border-2 border-[#D4AF37] bg-gradient-to-b from-[#1A1712] to-[#0A0A0A] p-8 shadow-[0_0_45px_rgba(212,175,55,0.2)] md:scale-105">
-                <span className="absolute -top-3.5 right-6 rounded-full bg-[#D4AF37] px-3.5 py-1 text-[10px] font-extrabold text-[#0A0A0A]">
+              <div className="relative rounded-3xl border-2 border-[#D4AF37] bg-gradient-to-b from-[#28211A] to-[#14110E] p-8 shadow-[0_0_45px_rgba(212,175,55,0.2)] md:scale-105">
+                <span className="absolute -top-3.5 right-6 rounded-full bg-[#D4AF37] px-3.5 py-1 text-[10px] font-extrabold text-[#14110E]">
                   BEST SELLER
                 </span>
                 <h3 className="font-display text-2xl font-bold">Growth</h3>
                 <div className="mt-4 font-display text-3xl font-bold text-[#D4AF37]">Rs 3,499/mo</div>
-                <div className="text-xs text-[#B8AD96]">+ Rs 25,000 Setup</div>
-                <ul className="mt-5 space-y-2.5 text-xs text-[#FFF8E7]">
+                <div className="text-xs text-[#D6C7AE]">+ Rs 25,000 Setup</div>
+                <ul className="mt-5 space-y-2.5 text-xs text-[#FFF9ED]">
                   <li>✓ Everything in Starter</li>
                   <li>✓ Leakage Control &amp; Staff Speed</li>
                   <li>✓ WhatsApp Wapas-Bulao (SAVE20)</li>
@@ -645,18 +645,18 @@ export default function HomePage() {
                 </ul>
                 <a
                   href="#final-cta"
-                  className="mt-6 block w-full rounded-xl bg-[#E87A24] py-3.5 text-center text-xs font-bold text-[#0A0A0A]"
+                  className="mt-6 block w-full rounded-xl bg-[#E87A24] py-3.5 text-center text-xs font-bold text-[#14110E]"
                 >
                   Growth Demo Book Karo
                 </a>
               </div>
 
               {/* Brand */}
-              <div className="rounded-3xl border border-[#D4AF37]/25 bg-[#0A0A0A] p-7">
+              <div className="rounded-3xl border border-[#D4AF37]/25 bg-[#14110E] p-7">
                 <h3 className="font-display text-2xl font-bold">Brand</h3>
                 <div className="mt-4 font-display text-3xl font-bold text-[#D4AF37]">Rs 5,999/mo</div>
-                <div className="text-xs text-[#B8AD96]">+ Rs 49,000 Setup</div>
-                <ul className="mt-5 space-y-2.5 text-xs text-[#FFF8E7]/90">
+                <div className="text-xs text-[#D6C7AE]">+ Rs 49,000 Setup</div>
+                <ul className="mt-5 space-y-2.5 text-xs text-[#FFF9ED]/90">
                   <li>✓ Everything in Growth</li>
                   <li>✓ Multi-Branch Unlimited</li>
                   <li>✓ Menu Sync &amp; Price Overrides</li>
@@ -705,14 +705,14 @@ export default function HomePage() {
             ].map((t) => (
               <div
                 key={t.name}
-                className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-6"
+                className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-6"
               >
                 <div className="flex gap-1 text-[#D4AF37]">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star key={s} className="h-4 w-4 fill-[#D4AF37]" />
                   ))}
                 </div>
-                <p className="mt-4 text-sm leading-relaxed text-[#FFF8E7]/90">
+                <p className="mt-4 text-sm leading-relaxed text-[#FFF9ED]/90">
                   &ldquo;{t.quote}&rdquo;
                 </p>
                 <div className="mt-5 flex items-center gap-3">
@@ -726,7 +726,7 @@ export default function HomePage() {
                     className="h-10 w-10 rounded-full object-cover border border-[#D4AF37]/40"
                   />
                   <div>
-                    <div className="text-xs font-bold text-[#FFF8E7]">{t.name}</div>
+                    <div className="text-xs font-bold text-[#FFF9ED]">{t.name}</div>
                     <div className="text-[11px] text-[#D4AF37]">{t.rest}</div>
                   </div>
                 </div>
@@ -745,7 +745,7 @@ export default function HomePage() {
         </section>
 
         {/* SECTION 9: FAQ */}
-        <section id="faq" className="border-y border-[#D4AF37]/15 bg-[#12110E]/50 py-16">
+        <section id="faq" className="border-y border-[#D4AF37]/15 bg-[#1E1914]/50 py-16">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">
               Aapke Sawaal, Seedhe Jawaab
@@ -757,7 +757,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={f.q}
-                    className="rounded-2xl border border-[#D4AF37]/20 bg-[#0A0A0A] overflow-hidden"
+                    className="rounded-2xl border border-[#D4AF37]/20 bg-[#14110E] overflow-hidden"
                   >
                     <button
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
@@ -770,7 +770,7 @@ export default function HomePage() {
                       />
                     </button>
                     {isOpen && (
-                      <div className="border-t border-[#D4AF37]/10 px-5 py-3.5 text-xs leading-relaxed text-[#B8AD96]">
+                      <div className="border-t border-[#D4AF37]/10 px-5 py-3.5 text-xs leading-relaxed text-[#D6C7AE]">
                         {f.a}
                       </div>
                     )}
@@ -782,7 +782,7 @@ export default function HomePage() {
             <div className="mt-8 text-center">
               <a
                 href="#final-cta"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#0A0A0A]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#E87A24] px-6 py-3 text-xs font-bold text-[#14110E]"
               >
                 Koi Aur Sawaal? Demo Book Karo
               </a>
@@ -792,11 +792,11 @@ export default function HomePage() {
 
         {/* SECTION 10: FINAL CTA + FOOTER */}
         <section id="final-cta" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-          <div className="rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#12110E] via-[#0A0A0A] to-[#0B3D2E]/35 p-10 text-center shadow-2xl">
+          <div className="rounded-3xl border border-[#D4AF37]/45 bg-gradient-to-br from-[#1E1914] via-[#14110E] to-[#0B3D2E]/35 p-10 text-center shadow-2xl">
             <h2 className="font-display text-3xl font-bold gold-gradient-text sm:text-5xl">
               Aaj Hi Apne Restaurant Ka FREE Demo Lo
             </h2>
-            <p className="mt-3 text-sm text-[#B8AD96] sm:text-base">
+            <p className="mt-3 text-sm text-[#D6C7AE] sm:text-base">
               Setup 2 din me. Staff training free.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-4">
@@ -804,13 +804,13 @@ export default function HomePage() {
                 href="https://wa.me/919876543210?text=Hi%20Restro%20Sutra%2C%20I%20want%20a%20FREE%20demo%20for%20my%20restaurant"
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-7 py-3.5 text-sm font-bold text-[#0A0A0A] shadow-[0_10px_30px_rgba(212,175,55,0.3)]"
+                className="rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-7 py-3.5 text-sm font-bold text-[#14110E] shadow-[0_10px_30px_rgba(212,175,55,0.3)]"
               >
                 WhatsApp Par Demo Book Karo
               </a>
               <Link
                 href="/menu/spice-garden"
-                className="rounded-xl border border-[#D4AF37]/50 bg-[#12110E] px-7 py-3.5 text-sm font-semibold text-[#FFF8E7] hover:border-[#D4AF37]"
+                className="rounded-xl border border-[#D4AF37]/50 bg-[#1E1914] px-7 py-3.5 text-sm font-semibold text-[#FFF9ED] hover:border-[#D4AF37]"
               >
                 Live Demo Dekho
               </Link>
@@ -819,7 +819,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#D4AF37]/25 bg-gradient-to-b from-[#0A0A0A] to-[#050504] pt-14 pb-8 text-xs text-[#B8AD96]">
+      <footer className="border-t border-[#D4AF37]/25 bg-gradient-to-b from-[#14110E] to-[#050504] pt-14 pb-8 text-xs text-[#D6C7AE]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
             {/* Column 1: Brand & Trust */}
@@ -834,17 +834,17 @@ export default function HomePage() {
                   <div className="text-[11px] text-[#D4AF37]">Ek Sutra, Pura Restaurant.</div>
                 </div>
               </Link>
-              <p className="leading-relaxed text-[#B8AD96]">
+              <p className="leading-relaxed text-[#D6C7AE]">
                 0% commission QR ordering, real-time Kitchen Display (KDS), and multi-branch POS built for modern Indian restaurants.
               </p>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#12110E] px-3 py-1.5 text-[11px] font-semibold text-[#D4AF37]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#1E1914] px-3 py-1.5 text-[11px] font-semibold text-[#D4AF37]">
                 ★★★★★ 4.9 • 50+ Restaurants Live
               </div>
             </div>
 
             {/* Column 2: Product & Live Demos */}
             <div>
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF8E7]">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF9ED]">
                 Product &amp; Demos
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -878,7 +878,7 @@ export default function HomePage() {
 
             {/* Column 3: Resources & Access */}
             <div>
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF8E7]">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF9ED]">
                 Platform
               </h3>
               <ul className="mt-4 space-y-2.5">
@@ -912,10 +912,10 @@ export default function HomePage() {
 
             {/* Column 4: Contact & Direct Demo */}
             <div className="space-y-4">
-              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF8E7]">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#FFF9ED]">
                 Book Your Free Setup
               </h3>
-              <div className="space-y-2 text-[#B8AD96]">
+              <div className="space-y-2 text-[#D6C7AE]">
                 <div className="flex items-center gap-2">
                   <Phone className="h-3.5 w-3.5 text-[#D4AF37]" />
                   <span>+91 98765 43210</span>
@@ -933,7 +933,7 @@ export default function HomePage() {
                 href="https://wa.me/919876543210?text=Hi%20Restro%20Sutra%2C%20I%20want%20a%20FREE%20demo%20for%20my%20restaurant"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-4 py-2.5 text-xs font-bold text-[#0A0A0A] shadow-[0_6px_20px_rgba(212,175,55,0.25)] transition hover:brightness-110"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-4 py-2.5 text-xs font-bold text-[#14110E] shadow-[0_6px_20px_rgba(212,175,55,0.25)] transition hover:brightness-110"
               >
                 WhatsApp Par Demo Book Karo
               </a>
@@ -955,11 +955,11 @@ export default function HomePage() {
       </footer>
 
       {/* PHASE 3: MOBILE THUMB-ZONE STICKY CTA BAR (min 56px buttons) */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#D4AF37]/30 bg-[#0A0A0A]/95 p-2.5 backdrop-blur-md md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#D4AF37]/30 bg-[#14110E]/95 p-2.5 backdrop-blur-md md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-2 gap-2.5">
           <a
             href="tel:+919876543210"
-            className="flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#12110E] text-sm font-bold text-[#FFF8E7] active:scale-95"
+            className="flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#1E1914] text-sm font-bold text-[#FFF9ED] active:scale-95"
           >
             <Phone className="h-4 w-4 text-[#D4AF37]" />
             Call Now
@@ -968,7 +968,7 @@ export default function HomePage() {
             href="https://wa.me/919876543210?text=Hi%2C%20I%20want%20to%20enquire"
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] text-sm font-bold text-[#0A0A0A] active:scale-95"
+            className="flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] text-sm font-bold text-[#14110E] active:scale-95"
           >
             <MessageSquare className="h-4 w-4" />
             WhatsApp
@@ -985,12 +985,12 @@ export default function HomePage() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           >
-            <div className="relative w-full max-w-md rounded-3xl border border-[#D4AF37]/45 bg-[#12110E] p-7 shadow-2xl">
+            <div className="relative w-full max-w-md rounded-3xl border border-[#D4AF37]/45 bg-[#1E1914] p-7 shadow-2xl">
               <button
                 type="button"
                 aria-label="Close popup"
                 onClick={() => setShowEnquiryModal(false)}
-                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#1A1712] text-[#FFF8E7] hover:border-[#D4AF37]"
+                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#28211A] text-[#FFF9ED] hover:border-[#D4AF37]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -998,17 +998,17 @@ export default function HomePage() {
               <div className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
                 Free 2-Day Restaurant Setup
               </div>
-              <h3 className="font-display mt-2 text-2xl font-bold text-[#FFF8E7]">
+              <h3 className="font-display mt-2 text-2xl font-bold text-[#FFF9ED]">
                 Apne Restaurant Ka Live Demo Dekhein
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#B8AD96]">
+              <p className="mt-2 text-xs leading-relaxed text-[#D6C7AE]">
                 0% commission QR ordering, Kitchen KDS, aur WhatsApp Wapas-Bulao automation — 2 din me live.
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <a
                   href="tel:+919876543210"
-                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A] text-xs font-bold text-[#FFF8E7]"
+                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#14110E] text-xs font-bold text-[#FFF9ED]"
                 >
                   <Phone className="h-4 w-4 text-[#D4AF37]" /> Call Now
                 </a>
@@ -1016,7 +1016,7 @@ export default function HomePage() {
                   href="https://wa.me/919876543210?text=Hi%2C%20I%20want%20to%20enquire"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#E87A24] text-xs font-bold text-[#0A0A0A]"
+                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#E87A24] text-xs font-bold text-[#14110E]"
                 >
                   <MessageSquare className="h-4 w-4" /> WhatsApp
                 </a>

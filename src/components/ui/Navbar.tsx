@@ -30,7 +30,7 @@ export function Navbar({ title }: { title?: string }) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D4AF37]/20 bg-[#0A0A0A]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#14110E]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -58,11 +58,10 @@ export function Navbar({ title }: { title?: string }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#FFF8E7]'
-                    : 'border-[#D4AF37]/15 bg-[#12110E] text-[#B8AD96] hover:border-[#D4AF37]/50 hover:text-[#FFF8E7]'
-                }`}
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${active
+                  ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#FFF9ED]'
+                  : 'border-[#D4AF37]/15 bg-[#1E1914] text-[#D6C7AE] hover:border-[#D4AF37]/50 hover:text-[#FFF9ED]'
+                  }`}
               >
                 <item.icon className="h-3.5 w-3.5 text-[#D4AF37]" />
                 <span className="hidden md:inline">{item.label}</span>
@@ -73,7 +72,7 @@ export function Navbar({ title }: { title?: string }) {
           {session?.user?.role === 'SUPER_ADMIN' && (
             <Link
               href="/admin"
-              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#0B3D2E] bg-[#0B3D2E]/60 px-2.5 py-1.5 text-xs font-medium text-[#FFF8E7]"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#0B3D2E] bg-[#0B3D2E]/60 px-2.5 py-1.5 text-xs font-medium text-[#FFF9ED]"
             >
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
               <span className="hidden lg:inline">Admin</span>
@@ -83,7 +82,7 @@ export function Navbar({ title }: { title?: string }) {
           {session?.user ? (
             <button
               onClick={() => signOut({ callbackUrl: '/login' })}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1A1712] px-2.5 py-1.5 text-xs font-medium text-[#B8AD96] hover:text-[#FFF8E7]"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#28211A] px-2.5 py-1.5 text-xs font-medium text-[#D6C7AE] hover:text-[#FFF9ED]"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden xl:inline">{session.user.name?.split(' ')[0]}</span>
@@ -91,7 +90,7 @@ export function Navbar({ title }: { title?: string }) {
           ) : (
             <Link
               href="/login"
-              className="shrink-0 rounded-lg bg-[#E87A24] px-3.5 py-1.5 text-xs font-bold text-[#0A0A0A] hover:opacity-95"
+              className="shrink-0 rounded-lg bg-[#E87A24] px-3.5 py-1.5 text-xs font-bold text-[#14110E] hover:opacity-95"
             >
               Login
             </Link>

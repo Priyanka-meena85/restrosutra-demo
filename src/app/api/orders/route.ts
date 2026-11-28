@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { verifyBranchProximity } from '@/lib/geo';
 import { checkRateLimit, getClientIp, sanitizeText, verifySameOrigin } from '@/lib/security';
@@ -60,19 +60,23 @@ export async function GET(req: NextRequest) {
     where.status = { in: statusParam.split(',') as OrderStatus[] };
   }
 
-  const orders = await prisma.order.findMany({
-    where,
-    include: {
-      items: true,
-      payments: true,
-      waiter: { select: { id: true, name: true } },
-      branch: { select: { id: true, name: true, slug: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 100,
-  });
+  try {
+    const orders = await prisma.order.findMany({
+      where,
+      include: {
+        items: true,
+        payments: true,
+        waiter: { select: { id: true, name: true } },
+        branch: { select: { id: true, name: true, slug: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
 
-  return NextResponse.json({ orders });
+    return NextResponse.json({ orders });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to fetch orders');
+  }
 }
 
 export async function POST(req: NextRequest) {

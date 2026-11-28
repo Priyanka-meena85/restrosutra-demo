@@ -57,6 +57,7 @@ export function CustomerMenuExperience({
   const router = useRouter();
   const [activeSlug, setActiveSlug] = useState(branchSlug);
   const [loading, setLoading] = useState(true);
+  const [dbError, setDbError] = useState('');
   const [restaurantName, setRestaurantName] = useState('Spice Garden');
   const [branch, setBranch] = useState<{
     id: string;
@@ -93,10 +94,13 @@ export function CustomerMenuExperience({
   useEffect(() => {
     let active = true;
     fetch(`/api/menu/${activeSlug}?table=${tableNum}`)
-      .then((r) => r.json())
-      .then((data) => {
+      .then(async (r) => {
+        const data = await r.json();
         if (!active) return;
-        if (data.branch) {
+        if (!r.ok) {
+          setDbError(data.error || 'Could not load menu');
+        } else if (data.branch) {
+          setDbError('');
           setBranch(data.branch);
           setRestaurantName(data.restaurant?.name || 'Spice Garden');
           setItems(data.items || []);
@@ -104,7 +108,10 @@ export function CustomerMenuExperience({
         setLoading(false);
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setDbError('Network error loading menu');
+          setLoading(false);
+        }
       });
     return () => {
       active = false;
@@ -230,7 +237,7 @@ export function CustomerMenuExperience({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0A0A0A] text-[#FFF8E7]">
+      <div className="flex min-h-screen items-center justify-center bg-[#14110E] text-[#FFF9ED]">
         <div className="animate-pulse font-display text-xl gold-gradient-text">
           Loading {restaurantName} Royal Menu...
         </div>
@@ -238,9 +245,20 @@ export function CustomerMenuExperience({
     );
   }
 
+  if (dbError) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#14110E] px-4 text-[#FFF9ED]">
+        <div className="max-w-md rounded-2xl border border-[#D4AF37]/35 bg-[#1E1914] p-6 text-center">
+          <h2 className="font-display text-xl font-bold text-[#D4AF37]">Menu Unavailable</h2>
+          <p className="mt-2 text-xs text-[#D6C7AE]">{dbError}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-[#0A0A0A] pb-28 text-[#FFF8E7]">
-      <header className="sticky top-0 z-30 border-b border-[#D4AF37]/20 bg-[#0A0A0A]/95 px-4 py-3 backdrop-blur-md">
+    <div className="min-h-screen bg-[#14110E] pb-28 text-[#FFF9ED]">
+      <header className="sticky top-0 z-30 border-b border-[#D4AF37]/20 bg-[#14110E]/95 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-black shadow-[0_0_12px_rgba(212,175,55,0.3)]">
@@ -248,8 +266,8 @@ export function CustomerMenuExperience({
               <img src="/logo.webp" alt="Restro Sutra" width={36} height={36} className="h-full w-full object-cover" />
             </div>
             <div>
-              <h1 className="font-display text-lg font-bold text-[#FFF8E7]">{restaurantName}</h1>
-              <p className="text-[11px] text-[#B8AD96]">
+              <h1 className="font-display text-lg font-bold text-[#FFF9ED]">{restaurantName}</h1>
+              <p className="text-[11px] text-[#D6C7AE]">
                 {branch?.name} • <span className="font-semibold text-[#D4AF37]">Table #{tableNum}</span>
               </p>
             </div>
@@ -277,8 +295,8 @@ export function CustomerMenuExperience({
                 }}
                 className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                   activeSlug === b.slug
-                    ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                    : 'border border-[#D4AF37]/20 bg-[#12110E] text-[#B8AD96]'
+                    ? 'bg-[#D4AF37] text-[#14110E]'
+                    : 'border border-[#D4AF37]/20 bg-[#1E1914] text-[#D6C7AE]'
                 }`}
               >
                 {b.label}
@@ -288,7 +306,7 @@ export function CustomerMenuExperience({
         )}
 
         {waiterToast && (
-          <div className="mx-auto mt-2 max-w-2xl rounded-xl bg-[#0B3D2E] px-3 py-2 text-center text-xs font-semibold text-[#FFF8E7]">
+          <div className="mx-auto mt-2 max-w-2xl rounded-xl bg-[#0B3D2E] px-3 py-2 text-center text-xs font-semibold text-[#FFF9ED]">
             {waiterToast}
           </div>
         )}
@@ -296,21 +314,21 @@ export function CustomerMenuExperience({
 
       <main className="mx-auto max-w-2xl px-4 pt-4">
         <div className="flex gap-2">
-          <div className="flex flex-1 items-center rounded-xl border border-[#D4AF37]/20 bg-[#12110E] px-3">
-            <Search className="h-4 w-4 text-[#B8AD96]" />
+          <div className="flex flex-1 items-center rounded-xl border border-[#D4AF37]/20 bg-[#1E1914] px-3">
+            <Search className="h-4 w-4 text-[#D6C7AE]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search Paneer Tikka, Biryani..."
-              className="w-full bg-transparent px-2.5 py-2.5 text-sm text-[#FFF8E7] outline-none"
+              className="w-full bg-transparent px-2.5 py-2.5 text-sm text-[#FFF9ED] outline-none"
             />
           </div>
           <button
             onClick={() =>
               setVegOnly((prev) => (prev === 'ALL' ? 'VEG' : prev === 'VEG' ? 'NON_VEG' : 'ALL'))
             }
-            className="flex items-center gap-1.5 rounded-xl border border-[#D4AF37]/25 bg-[#12110E] px-3.5 text-xs font-bold"
+            className="flex items-center gap-1.5 rounded-xl border border-[#D4AF37]/25 bg-[#1E1914] px-3.5 text-xs font-bold"
           >
             {vegOnly === 'VEG' ? (
               <>
@@ -333,8 +351,8 @@ export function CustomerMenuExperience({
               onClick={() => setActiveCategory(cat)}
               className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                 activeCategory === cat
-                  ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                  : 'border border-[#D4AF37]/15 bg-[#12110E] text-[#B8AD96]'
+                  ? 'bg-[#D4AF37] text-[#14110E]'
+                  : 'border border-[#D4AF37]/15 bg-[#1E1914] text-[#D6C7AE]'
               }`}
             >
               {cat}
@@ -346,7 +364,7 @@ export function CustomerMenuExperience({
           {filteredItems.map((item) => (
             <TiltMenuCard
               key={item.id}
-              className={`flex gap-3.5 rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-3.5 hover:border-[#D4AF37]/55 ${
+              className={`flex gap-3.5 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-3.5 hover:border-[#D4AF37]/55 ${
                 !item.isAvailable ? 'opacity-60' : ''
               }`}
             >
@@ -374,22 +392,22 @@ export function CustomerMenuExperience({
                         item.isVeg ? 'bg-emerald-400' : 'bg-red-500'
                       }`}
                     />
-                    <h3 className="font-display text-base font-semibold text-[#FFF8E7]">{item.name}</h3>
+                    <h3 className="font-display text-base font-semibold text-[#FFF9ED]">{item.name}</h3>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#B8AD96]">{item.description}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#D6C7AE]">{item.description}</p>
                 </div>
 
                 <div className="mt-2 flex items-center justify-between">
                   <div>
                     <span className="text-sm font-bold text-[#D4AF37]">Rs {item.price}</span>
-                    <span className="ml-2 inline-flex items-center gap-1 text-[10px] text-[#B8AD96]">
+                    <span className="ml-2 inline-flex items-center gap-1 text-[10px] text-[#D6C7AE]">
                       <Clock className="h-3 w-3" /> {item.prepTimeMin}m
                     </span>
                   </div>
                   {item.isAvailable ? (
                     <button
                       onClick={() => openCustomize(item)}
-                      className="rounded-xl bg-[#E87A24] px-4 py-1.5 text-xs font-bold text-[#0A0A0A] active:scale-95"
+                      className="rounded-xl bg-[#E87A24] px-4 py-1.5 text-xs font-bold text-[#14110E] active:scale-95"
                     >
                       + Add
                     </button>
@@ -410,7 +428,7 @@ export function CustomerMenuExperience({
           <motion.button
             animate={cartPulse ? { scale: [1, 1.05, 1] } : {}}
             onClick={() => setCartOpen(true)}
-            className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-[#E87A24] px-5 py-3.5 text-[#0A0A0A] shadow-2xl shadow-[#E87A24]/30"
+            className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-[#E87A24] px-5 py-3.5 text-[#14110E] shadow-2xl shadow-[#E87A24]/30"
           >
             <div className="flex items-center gap-2.5">
               <ShoppingBag className="h-5 w-5" />
@@ -432,19 +450,19 @@ export function CustomerMenuExperience({
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 sm:items-center"
           >
-            <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/30 bg-[#12110E] p-6">
+            <div className="w-full max-w-md rounded-3xl border border-[#D4AF37]/30 bg-[#1E1914] p-6">
               <div className="flex items-start justify-between">
                 <div>
                   <h3 className="font-display text-xl font-bold">{modalItem.name}</h3>
                   <p className="text-xs text-[#D4AF37]">Base Price: Rs {modalItem.price}</p>
                 </div>
-                <button onClick={() => setModalItem(null)} className="rounded-lg bg-[#1A1712] p-1.5">
+                <button onClick={() => setModalItem(null)} className="rounded-lg bg-[#28211A] p-1.5">
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="mt-4 space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#B8AD96]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#D6C7AE]">
                   Customize Dish
                 </p>
                 {modalItem.customizations.map((c) => {
@@ -452,7 +470,7 @@ export function CustomerMenuExperience({
                   return (
                     <label
                       key={c.id}
-                      className="flex cursor-pointer items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#0A0A0A] px-3 py-2.5 text-sm"
+                      className="flex cursor-pointer items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#14110E] px-3 py-2.5 text-sm"
                     >
                       <div className="flex items-center gap-2.5">
                         <input
@@ -476,7 +494,7 @@ export function CustomerMenuExperience({
               </div>
 
               <div className="mt-5 flex items-center justify-between">
-                <div className="flex items-center gap-3 rounded-xl bg-[#0A0A0A] px-3 py-2">
+                <div className="flex items-center gap-3 rounded-xl bg-[#14110E] px-3 py-2">
                   <button onClick={() => setModalQty(Math.max(1, modalQty - 1))}>
                     <Minus className="h-4 w-4" />
                   </button>
@@ -487,7 +505,7 @@ export function CustomerMenuExperience({
                 </div>
                 <button
                   onClick={addToCart}
-                  className="rounded-xl bg-[#E87A24] px-6 py-3 text-sm font-bold text-[#0A0A0A]"
+                  className="rounded-xl bg-[#E87A24] px-6 py-3 text-sm font-bold text-[#14110E]"
                 >
                   Add • Rs{' '}
                   {(modalItem.price +
@@ -511,10 +529,10 @@ export function CustomerMenuExperience({
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-4 sm:items-center"
           >
-            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#D4AF37]/30 bg-[#12110E] p-6">
+            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#D4AF37]/30 bg-[#1E1914] p-6">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-xl font-bold">Your Order</h3>
-                <button onClick={() => setCartOpen(false)} className="rounded-lg bg-[#1A1712] p-1.5">
+                <button onClick={() => setCartOpen(false)} className="rounded-lg bg-[#28211A] p-1.5">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -526,8 +544,8 @@ export function CustomerMenuExperience({
                     onClick={() => setOrderType(t)}
                     className={`rounded-xl py-2 text-xs font-bold ${
                       orderType === t
-                        ? 'bg-[#D4AF37] text-[#0A0A0A]'
-                        : 'border border-[#D4AF37]/20 bg-[#0A0A0A] text-[#B8AD96]'
+                        ? 'bg-[#D4AF37] text-[#14110E]'
+                        : 'border border-[#D4AF37]/20 bg-[#14110E] text-[#D6C7AE]'
                     }`}
                   >
                     {t.replace('_', ' ')}
@@ -536,8 +554,8 @@ export function CustomerMenuExperience({
               </div>
 
               {orderType === 'DINE_IN' && branch && (
-                <div className="mt-3 flex items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#0A0A0A] px-3 py-2 text-xs">
-                  <span className="flex items-center gap-1.5 text-[#B8AD96]">
+                <div className="mt-3 flex items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#14110E] px-3 py-2 text-xs">
+                  <span className="flex items-center gap-1.5 text-[#D6C7AE]">
                     <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
                     {coords ? `GPS Verified (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})` : geoStatus}
                   </span>
@@ -557,7 +575,7 @@ export function CustomerMenuExperience({
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
                   placeholder="Delivery Address (e.g. Flat 12, MG Road)"
-                  className="mt-3 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2.5 text-sm outline-none"
+                  className="mt-3 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2.5 text-sm outline-none"
                 />
               )}
 
@@ -567,14 +585,14 @@ export function CustomerMenuExperience({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Your Name (optional)"
-                  className="rounded-xl border border-[#D4AF37]/20 bg-[#0A0A0A] px-3 py-2 text-xs outline-none"
+                  className="rounded-xl border border-[#D4AF37]/20 bg-[#14110E] px-3 py-2 text-xs outline-none"
                 />
                 <input
                   type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="WhatsApp Phone (+91...)"
-                  className="rounded-xl border border-[#D4AF37]/20 bg-[#0A0A0A] px-3 py-2 text-xs outline-none"
+                  className="rounded-xl border border-[#D4AF37]/20 bg-[#14110E] px-3 py-2 text-xs outline-none"
                 />
               </div>
 
@@ -586,7 +604,7 @@ export function CustomerMenuExperience({
                         {c.quantity}x {c.menuItem.name}
                       </div>
                       {c.selectedCustomizations.length > 0 && (
-                        <div className="text-[11px] text-[#B8AD96]">
+                        <div className="text-[11px] text-[#D6C7AE]">
                           {c.selectedCustomizations.map((x) => x.name).join(', ')}
                         </div>
                       )}
@@ -601,7 +619,7 @@ export function CustomerMenuExperience({
                 ))}
               </div>
 
-              <div className="mt-4 space-y-1 border-t border-[#D4AF37]/15 pt-3 text-xs text-[#B8AD96]">
+              <div className="mt-4 space-y-1 border-t border-[#D4AF37]/15 pt-3 text-xs text-[#D6C7AE]">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span>Rs {subtotal}</span>
@@ -610,7 +628,7 @@ export function CustomerMenuExperience({
                   <span>GST (5%)</span>
                   <span>Rs {gst}</span>
                 </div>
-                <div className="flex justify-between text-sm font-bold text-[#FFF8E7]">
+                <div className="flex justify-between text-sm font-bold text-[#FFF9ED]">
                   <span>Grand Total</span>
                   <span className="text-[#D4AF37]">Rs {grandTotal}</span>
                 </div>
@@ -625,7 +643,7 @@ export function CustomerMenuExperience({
               <button
                 onClick={handlePlaceOrder}
                 disabled={placing}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#E87A24] py-3.5 text-sm font-bold text-[#0A0A0A] disabled:opacity-50"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#E87A24] py-3.5 text-sm font-bold text-[#14110E] disabled:opacity-50"
               >
                 <Sparkles className="h-4 w-4" />
                 {placing ? 'Sending to Kitchen...' : `Place Order • Rs ${grandTotal}`}

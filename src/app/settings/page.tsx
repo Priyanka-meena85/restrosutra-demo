@@ -83,7 +83,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Restaurant Settings" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
@@ -93,7 +93,7 @@ export default function SettingsPage() {
             <h1 className="font-display text-3xl font-bold gold-gradient-text">
               GST, UPI ID, 100m Geo-Fence &amp; Table QR Generator
             </h1>
-            <p className="text-xs text-[#B8AD96]">
+            <p className="text-xs text-[#D6C7AE]">
               Configure branch identity, dine-in GPS coordinates, and generate scannable table QR codes.
             </p>
           </div>
@@ -106,12 +106,12 @@ export default function SettingsPage() {
         )}
 
         {branches.map((b, idx) => (
-          <div key={b.id} className="rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-6 space-y-5">
+          <div key={b.id} className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-2xl font-bold text-[#D4AF37]">{b.name}</h2>
               <button
                 onClick={() => saveBranch(b)}
-                className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#0A0A0A]"
+                className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#14110E]"
               >
                 <Save className="h-4 w-4" /> Save Settings
               </button>
@@ -119,7 +119,7 @@ export default function SettingsPage() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
               <div>
-                <label className="text-[#B8AD96]">GST Number</label>
+                <label className="text-[#D6C7AE]">GST Number</label>
                 <input
                   value={b.gstNumber || ''}
                   onChange={(e) => {
@@ -127,11 +127,11 @@ export default function SettingsPage() {
                     next[idx].gstNumber = e.target.value;
                     setBranches(next);
                   }}
-                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
                 />
               </div>
               <div>
-                <label className="text-[#B8AD96]">UPI ID</label>
+                <label className="text-[#D6C7AE]">UPI ID</label>
                 <input
                   value={b.upiId || ''}
                   onChange={(e) => {
@@ -139,11 +139,11 @@ export default function SettingsPage() {
                     next[idx].upiId = e.target.value;
                     setBranches(next);
                   }}
-                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
                 />
               </div>
               <div>
-                <label className="flex items-center gap-1 text-[#B8AD96]">
+                <label className="flex items-center gap-1 text-[#D6C7AE]">
                   <MapPin className="h-3 w-3 text-[#D4AF37]" /> Latitude
                 </label>
                 <input
@@ -155,11 +155,11 @@ export default function SettingsPage() {
                     next[idx].latitude = parseFloat(e.target.value) || 0;
                     setBranches(next);
                   }}
-                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
                 />
               </div>
               <div>
-                <label className="text-[#B8AD96]">Longitude</label>
+                <label className="text-[#D6C7AE]">Longitude</label>
                 <input
                   type="number"
                   step="0.0001"
@@ -169,11 +169,11 @@ export default function SettingsPage() {
                     next[idx].longitude = parseFloat(e.target.value) || 0;
                     setBranches(next);
                   }}
-                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
                 />
               </div>
               <div>
-                <label className="text-[#B8AD96]">Geo-Fence Radius (m)</label>
+                <label className="text-[#D6C7AE]">Geo-Fence Radius (m)</label>
                 <input
                   type="number"
                   value={b.geoRadiusM}
@@ -182,7 +182,7 @@ export default function SettingsPage() {
                     next[idx].geoRadiusM = parseInt(e.target.value, 10) || 100;
                     setBranches(next);
                   }}
-                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2 outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
                 />
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function SettingsPage() {
                 </h3>
                 <button
                   onClick={() => addTableQr(b)}
-                  className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#1A1712] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
+                  className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#28211A] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Table + QR
                 </button>
@@ -204,7 +204,7 @@ export default function SettingsPage() {
                 {b.tables.map((t) => (
                   <div
                     key={t.id}
-                    className="flex flex-col items-center rounded-xl bg-[#FFF8E7] p-3 text-[#0A0A0A]"
+                    className="flex flex-col items-center rounded-xl bg-[#FFF9ED] p-3 text-[#14110E]"
                   >
                     {t.qrCode?.qrDataUrl && (
                       /* eslint-disable-next-line @next/next/no-img-element */

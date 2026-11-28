@@ -68,7 +68,7 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070605] text-[#FAF4E8]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Super Admin SaaS" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
@@ -78,7 +78,7 @@ export default function SuperAdminPage() {
             <h1 className="font-display text-2xl font-bold gold-gradient-text">
               RestroSutra Platform Control
             </h1>
-            <p className="text-xs text-[#B6A88E]">
+            <p className="text-xs text-[#D6C7AE]">
               Starter (Rs 15,000 + Rs 1,999/mo) • Growth (Rs 25,000 + Rs 3,499/mo) • Brand (Rs 49,000 + Rs 5,999/mo)
             </p>
           </div>
@@ -87,8 +87,8 @@ export default function SuperAdminPage() {
         {data && (
           <>
             <div className="mt-6 grid gap-4 sm:grid-cols-4">
-              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#110E0B] p-5">
-                <div className="flex items-center justify-between text-xs text-[#B6A88E]">
+              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#1E1914] p-5">
+                <div className="flex items-center justify-between text-xs text-[#D6C7AE]">
                   <span>Total MRR</span>
                   <IndianRupee className="h-4 w-4 text-[#D9A441]" />
                 </div>
@@ -96,8 +96,8 @@ export default function SuperAdminPage() {
                   Rs {data.metrics.totalMRR.toLocaleString('en-IN')}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#110E0B] p-5">
-                <div className="flex items-center justify-between text-xs text-[#B6A88E]">
+              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#1E1914] p-5">
+                <div className="flex items-center justify-between text-xs text-[#D6C7AE]">
                   <span>Total Restaurants</span>
                   <Building2 className="h-4 w-4 text-emerald-400" />
                 </div>
@@ -105,21 +105,21 @@ export default function SuperAdminPage() {
                   {data.metrics.totalRestaurants}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#110E0B] p-5">
-                <div className="text-xs text-[#B6A88E]">Active Clients</div>
+              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#1E1914] p-5">
+                <div className="text-xs text-[#D6C7AE]">Active Clients</div>
                 <div className="font-display mt-2 text-3xl font-bold text-emerald-400">
                   {data.metrics.activeRestaurants}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#110E0B] p-5">
-                <div className="text-xs text-[#B6A88E]">In Trial</div>
+              <div className="rounded-2xl border border-[#D9A441]/20 bg-[#1E1914] p-5">
+                <div className="text-xs text-[#D6C7AE]">In Trial</div>
                 <div className="font-display mt-2 text-3xl font-bold">{data.metrics.trialCount}</div>
               </div>
             </div>
 
-            <div className="mt-6 overflow-x-auto rounded-2xl border border-[#D9A441]/20 bg-[#110E0B]">
+            <div className="mt-6 overflow-x-auto rounded-2xl border border-[#D9A441]/20 bg-[#1E1914]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D9A441]/15 bg-[#1A1510] text-[#B6A88E]">
+                <thead className="border-b border-[#D9A441]/15 bg-[#28211A] text-[#D6C7AE]">
                   <tr>
                     <th className="p-4">Restaurant</th>
                     <th className="p-4">Owner</th>
@@ -134,14 +134,14 @@ export default function SuperAdminPage() {
                     const sub = r.subscriptions[0];
                     return (
                       <tr key={r.id}>
-                        <td className="p-4 font-semibold text-[#FAF4E8]">{r.name}</td>
-                        <td className="p-4 text-[#B6A88E]">{r.ownerEmail}</td>
+                        <td className="p-4 font-semibold text-[#FFF9ED]">{r.name}</td>
+                        <td className="p-4 text-[#D6C7AE]">{r.ownerEmail}</td>
                         <td className="p-4">{r.branches.length}</td>
                         <td className="p-4">
                           <select
                             value={sub?.plan || 'STARTER'}
                             onChange={(e) => changePlan(r.id, e.target.value)}
-                            className="rounded-lg border border-[#D9A441]/25 bg-[#070605] px-2 py-1 text-xs"
+                            className="rounded-lg border border-[#D9A441]/25 bg-[#14110E] px-2 py-1 text-xs"
                           >
                             <option value="STARTER">Starter (Rs 1,999/mo)</option>
                             <option value="GROWTH">Growth (Rs 3,499/mo)</option>
@@ -162,7 +162,7 @@ export default function SuperAdminPage() {
                         <td className="p-4">
                           <button
                             onClick={() => toggleActive(r.id, r.isActive)}
-                            className="flex items-center gap-1 rounded-lg border border-[#D9A441]/20 bg-[#1A1510] px-3 py-1.5 font-semibold hover:border-[#D9A441]"
+                            className="flex items-center gap-1 rounded-lg border border-[#D9A441]/20 bg-[#28211A] px-3 py-1.5 font-semibold hover:border-[#D9A441]"
                           >
                             <Power className="h-3.5 w-3.5" />
                             {r.isActive ? 'Deactivate' : 'Activate'}

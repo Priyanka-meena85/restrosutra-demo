@@ -107,14 +107,14 @@ export default function KdsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070605] text-[#FAF4E8]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Kitchen Display System (KDS)" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl font-bold gold-gradient-text">Live Kitchen Queue</h1>
-            <p className="text-xs text-[#B6A88E]">
+            <p className="text-xs text-[#D6C7AE]">
               Auto-updates in real-time • Cards turn RED after 15 mins
             </p>
           </div>
@@ -124,7 +124,7 @@ export default function KdsPage() {
               className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold ${
                 soundEnabled
                   ? 'border-[#D9A441]/50 bg-[#D9A441]/15 text-[#F3C669]'
-                  : 'border-[#D9A441]/15 bg-[#110E0B] text-[#B6A88E]'
+                  : 'border-[#D9A441]/15 bg-[#1E1914] text-[#D6C7AE]'
               }`}
             >
               <Volume2 className="h-4 w-4" />
@@ -132,7 +132,7 @@ export default function KdsPage() {
             </button>
             <button
               onClick={reloadOrders}
-              className="rounded-xl border border-[#D9A441]/20 bg-[#1A1510] px-4 py-2 text-xs font-semibold hover:border-[#D9A441]"
+              className="rounded-xl border border-[#D9A441]/20 bg-[#28211A] px-4 py-2 text-xs font-semibold hover:border-[#D9A441]"
             >
               Refresh
             </button>
@@ -157,7 +157,7 @@ export default function KdsPage() {
                 className={`flex flex-col justify-between rounded-2xl border-2 p-5 transition ${
                   isLate
                     ? 'border-red-500 bg-red-950/30 shadow-lg shadow-red-950/30'
-                    : 'border-[#D9A441]/20 bg-[#110E0B]'
+                    : 'border-[#D9A441]/20 bg-[#1E1914]'
                 }`}
               >
                 <div>
@@ -170,7 +170,7 @@ export default function KdsPage() {
                     </div>
                     <div
                       className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                        isLate ? 'bg-red-500 text-white animate-pulse' : 'bg-[#1A1510] text-[#FAF4E8]'
+                        isLate ? 'bg-red-500 text-white animate-pulse' : 'bg-[#28211A] text-[#FFF9ED]'
                       }`}
                     >
                       <Clock className="h-3.5 w-3.5" />
@@ -184,7 +184,7 @@ export default function KdsPage() {
                         <span className="font-bold text-[#F3C669]">{item.quantity}x</span>{' '}
                         <span className="font-semibold">{item.name}</span>
                         {Array.isArray(item.customizations) && item.customizations.length > 0 && (
-                          <div className="pl-5 text-xs text-[#B6A88E]">
+                          <div className="pl-5 text-xs text-[#D6C7AE]">
                             → {item.customizations.map((c) => c.name).join(', ')}
                           </div>
                         )}
@@ -195,7 +195,7 @@ export default function KdsPage() {
 
                 <div className="mt-5 space-y-2 border-t border-[#D9A441]/15 pt-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#B6A88E]">Status: {order.status}</span>
+                    <span className="text-[#D6C7AE]">Status: {order.status}</span>
                     <span
                       className={`flex items-center gap-1 font-semibold ${
                         order.billGenerated ? 'text-emerald-400' : 'text-[#F3C669]'
@@ -210,7 +210,7 @@ export default function KdsPage() {
                     {order.status === 'PLACED' && (
                       <button
                         onClick={() => updateStatus(order.id, 'ACCEPTED')}
-                        className="col-span-2 rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] py-3 text-sm font-bold text-[#070605]"
+                        className="col-span-2 rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] py-3 text-sm font-bold text-[#14110E]"
                       >
                         Accept Order
                       </button>

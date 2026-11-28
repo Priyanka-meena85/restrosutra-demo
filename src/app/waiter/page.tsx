@@ -106,14 +106,14 @@ export default function WaiterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070605] text-[#FAF4E8]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Waiter Station" />
 
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <h1 className="font-display text-2xl font-bold gold-gradient-text">
           Welcome, {session?.user?.name || 'Waiter'}
         </h1>
-        <p className="text-xs text-[#B6A88E]">Live table alerts &amp; table-side billing</p>
+        <p className="text-xs text-[#D6C7AE]">Live table alerts &amp; table-side billing</p>
 
         {/* Waiter Bulayein Alerts */}
         <section className="mt-6">
@@ -122,7 +122,7 @@ export default function WaiterPage() {
             Table Alerts ({calls.length})
           </h2>
           {calls.length === 0 ? (
-            <div className="mt-3 rounded-2xl border border-[#D9A441]/15 bg-[#110E0B] p-5 text-sm text-[#B6A88E]">
+            <div className="mt-3 rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-5 text-sm text-[#D6C7AE]">
               No pending waiter calls right now.
             </div>
           ) : (
@@ -134,11 +134,11 @@ export default function WaiterPage() {
                 >
                   <div>
                     <div className="font-display text-xl font-bold">Table #{c.tableNumber}</div>
-                    <div className="text-xs text-[#FAF4E8]/80">Customer tapped Waiter Bulayein</div>
+                    <div className="text-xs text-[#FFF9ED]/80">Customer tapped Waiter Bulayein</div>
                   </div>
                   <button
                     onClick={() => acknowledgeCall(c.id)}
-                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] px-4 py-2.5 text-xs font-bold text-[#070605]"
+                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] px-4 py-2.5 text-xs font-bold text-[#14110E]"
                   >
                     <Check className="h-4 w-4" /> On My Way
                   </button>
@@ -150,14 +150,14 @@ export default function WaiterPage() {
 
         {/* Active Table Orders */}
         <section className="mt-8">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#B6A88E]">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-[#D6C7AE]">
             Active Orders ({orders.length})
           </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {orders.map((o) => (
               <div
                 key={o.id}
-                className="flex items-center justify-between rounded-2xl border border-[#D9A441]/15 bg-[#110E0B] p-4"
+                className="flex items-center justify-between rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-4"
               >
                 <div>
                   <div className="text-xs font-bold text-[#F3C669]">
@@ -171,7 +171,7 @@ export default function WaiterPage() {
                   {!o.billGenerated && (
                     <button
                       onClick={() => generateBill(o.id)}
-                      className="flex items-center gap-1 rounded-xl border border-[#D9A441]/25 bg-[#1A1510] px-3 py-2 text-xs font-bold hover:border-[#D9A441]"
+                      className="flex items-center gap-1 rounded-xl border border-[#D9A441]/25 bg-[#28211A] px-3 py-2 text-xs font-bold hover:border-[#D9A441]"
                     >
                       <Receipt className="h-3.5 w-3.5 text-[#D9A441]" /> Bill
                     </button>

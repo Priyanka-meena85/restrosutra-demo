@@ -134,14 +134,14 @@ export default function KitchenPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Kitchen Display (KDS)" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl font-bold gold-gradient-text">Live Kitchen Queue</h1>
-            <p className="text-xs text-[#B8AD96]">
+            <p className="text-xs text-[#D6C7AE]">
               Dine-In, Delivery &amp; WhatsApp orders • Cards glow RED &amp; shake after 15 mins
             </p>
           </div>
@@ -151,7 +151,7 @@ export default function KitchenPage() {
               className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold ${
                 soundEnabled
                   ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]'
-                  : 'border-[#D4AF37]/15 bg-[#12110E] text-[#B8AD96]'
+                  : 'border-[#D4AF37]/15 bg-[#1E1914] text-[#D6C7AE]'
               }`}
             >
               <Volume2 className="h-4 w-4" />
@@ -159,7 +159,7 @@ export default function KitchenPage() {
             </button>
             <button
               onClick={reloadAll}
-              className="rounded-xl border border-[#D4AF37]/25 bg-[#1A1712] px-4 py-2 text-xs font-semibold hover:border-[#D4AF37]"
+              className="rounded-xl border border-[#D4AF37]/25 bg-[#28211A] px-4 py-2 text-xs font-semibold hover:border-[#D4AF37]"
             >
               Refresh
             </button>
@@ -200,7 +200,7 @@ export default function KitchenPage() {
                 className={`flex flex-col justify-between rounded-2xl border-2 p-5 ${
                   isLate
                     ? 'animate-late-shake border-red-500 bg-red-950/35 shadow-[0_0_25px_rgba(239,68,68,0.3)]'
-                    : 'border-[#D4AF37]/25 bg-[#12110E]'
+                    : 'border-[#D4AF37]/25 bg-[#1E1914]'
                 }`}
               >
                 <div>
@@ -213,7 +213,7 @@ export default function KitchenPage() {
                     </div>
                     <div
                       className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                        isLate ? 'bg-red-500 text-white animate-pulse' : 'bg-[#1A1712] text-[#FFF8E7]'
+                        isLate ? 'bg-red-500 text-white animate-pulse' : 'bg-[#28211A] text-[#FFF9ED]'
                       }`}
                     >
                       <Clock className="h-3.5 w-3.5" />
@@ -227,7 +227,7 @@ export default function KitchenPage() {
                         <span className="font-bold text-[#D4AF37]">{item.quantity}x</span>{' '}
                         <span className="font-semibold">{item.name}</span>
                         {Array.isArray(item.customizations) && item.customizations.length > 0 && (
-                          <div className="pl-5 text-xs text-[#B8AD96]">
+                          <div className="pl-5 text-xs text-[#D6C7AE]">
                             → {item.customizations.map((c) => c.name).join(', ')}
                           </div>
                         )}
@@ -238,7 +238,7 @@ export default function KitchenPage() {
 
                 <div className="mt-5 space-y-2 border-t border-[#D4AF37]/15 pt-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#B8AD96]">Status: {order.status}</span>
+                    <span className="text-[#D6C7AE]">Status: {order.status}</span>
                     <span
                       className={`flex items-center gap-1 font-semibold ${
                         order.billGenerated ? 'text-emerald-400' : 'text-[#D4AF37]'
@@ -253,7 +253,7 @@ export default function KitchenPage() {
                     {order.status === 'PLACED' && (
                       <button
                         onClick={() => updateStatus(order.id, 'ACCEPTED')}
-                        className="col-span-2 rounded-xl bg-[#E87A24] py-3.5 text-sm font-bold text-[#0A0A0A]"
+                        className="col-span-2 rounded-xl bg-[#E87A24] py-3.5 text-sm font-bold text-[#14110E]"
                       >
                         Accept Order
                       </button>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { OrderStatus, PaymentMethod, PaymentStatus, UserRole } from '@prisma/client';
 
@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'No restaurant associated' }, { status: 400 });
   }
 
+  try {
   const branchWhere =
     session.user.role === UserRole.BRANCH_MANAGER
       ? { id: session.user.branchId! }
@@ -147,4 +148,7 @@ export async function GET(req: NextRequest) {
       branchZReports,
     },
   });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load owner dashboard');
+  }
 }

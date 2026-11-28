@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { SubscriptionPlan, SubscriptionStatus, UserRole } from '@prisma/client';
 
@@ -21,33 +21,37 @@ export async function GET() {
   const { error } = await requireRole([UserRole.SUPER_ADMIN]);
   if (error) return error;
 
-  const restaurants = await prisma.restaurant.findMany({
-    include: {
-      subscriptions: true,
-      branches: { select: { id: true, name: true } },
-      _count: { select: { customers: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  try {
+    const restaurants = await prisma.restaurant.findMany({
+      include: {
+        subscriptions: true,
+        branches: { select: { id: true, name: true } },
+        _count: { select: { customers: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
 
-  const activeSubs = restaurants
-    .flatMap((r) => r.subscriptions)
-    .filter((s) => s.status === SubscriptionStatus.ACTIVE || s.status === SubscriptionStatus.TRIAL);
+    const activeSubs = restaurants
+      .flatMap((r) => r.subscriptions)
+      .filter((s) => s.status === SubscriptionStatus.ACTIVE || s.status === SubscriptionStatus.TRIAL);
 
-  const totalMRR = activeSubs
-    .filter((s) => s.status === SubscriptionStatus.ACTIVE)
-    .reduce((sum, s) => sum + s.monthlyFee, 0);
+    const totalMRR = activeSubs
+      .filter((s) => s.status === SubscriptionStatus.ACTIVE)
+      .reduce((sum, s) => sum + s.monthlyFee, 0);
 
-  return NextResponse.json({
-    metrics: {
-      totalRestaurants: restaurants.length,
-      activeRestaurants: restaurants.filter((r) => r.isActive).length,
-      totalMRR,
-      trialCount: activeSubs.filter((s) => s.status === SubscriptionStatus.TRIAL).length,
-    },
-    plans: PLAN_PRICING,
-    restaurants,
-  });
+    return NextResponse.json({
+      metrics: {
+        totalRestaurants: restaurants.length,
+        activeRestaurants: restaurants.filter((r) => r.isActive).length,
+        totalMRR,
+        trialCount: activeSubs.filter((s) => s.status === SubscriptionStatus.TRIAL).length,
+      },
+      plans: PLAN_PRICING,
+      restaurants,
+    });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load admin restaurants');
+  }
 }
 
 export async function PATCH(req: NextRequest) {

@@ -71,7 +71,7 @@ export default function BranchesPage() {
   const leader = [...reports].sort((a, b) => b.totalSale - a.totalSale)[0];
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7]">
+    <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Multi-Branch Command" />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
@@ -80,7 +80,7 @@ export default function BranchesPage() {
             <h1 className="font-display text-3xl font-bold gold-gradient-text">
               Purani &amp; Mall Branches — Night Closing View
             </h1>
-            <p className="text-xs text-[#B8AD96]">
+            <p className="text-xs text-[#D6C7AE]">
               Click any branch card to zoom &amp; inspect separate GST, UPI ID, Cash Drawer &amp; Z-Report
             </p>
           </div>
@@ -93,7 +93,7 @@ export default function BranchesPage() {
         </div>
 
         {/* Night Closing Combined Banner */}
-        <div className="mt-6 rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-r from-[#12110E] via-[#1A1712] to-[#0B3D2E]/30 p-6">
+        <div className="mt-6 rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-r from-[#1E1914] via-[#28211A] to-[#0B3D2E]/30 p-6">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
             <MoonStar className="h-4 w-4" />
             Combined Night View Total
@@ -101,7 +101,7 @@ export default function BranchesPage() {
           <div className="font-display mt-2 text-4xl font-bold gold-gradient-text">
             Rs {combinedTotal.toLocaleString('en-IN')}
           </div>
-          <p className="mt-1 text-xs text-[#B8AD96]">
+          <p className="mt-1 text-xs text-[#D6C7AE]">
             {reports.map((r) => `${r.branchName} Rs ${r.totalSale.toLocaleString('en-IN')}`).join(' + ')}
           </p>
         </div>
@@ -126,8 +126,8 @@ export default function BranchesPage() {
                 onClick={() => setActiveBranchId(isSelected ? null : b.branchId)}
                 className={`cursor-pointer rounded-2xl border p-6 transition ${
                   isSelected
-                    ? 'border-[#D4AF37] bg-[#1A1712] shadow-[0_0_30px_rgba(212,175,55,0.2)]'
-                    : 'border-[#D4AF37]/20 bg-[#12110E] hover:border-[#D4AF37]/50'
+                    ? 'border-[#D4AF37] bg-[#28211A] shadow-[0_0_30px_rgba(212,175,55,0.2)]'
+                    : 'border-[#D4AF37]/20 bg-[#1E1914] hover:border-[#D4AF37]/50'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -140,7 +140,7 @@ export default function BranchesPage() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-[#B8AD96]">
+                <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-[#D6C7AE]">
                   <div>GSTIN: {b.gstNumber || 'Pending'}</div>
                   <div>UPI ID: {b.upiId || 'Pending'}</div>
                   <div>Cash Drawer: Rs {b.cashDrawer.toLocaleString('en-IN')}</div>
@@ -154,31 +154,31 @@ export default function BranchesPage() {
         {/* 1-Click Add 3rd Branch */}
         <form
           onSubmit={handleAddBranch}
-          className="mt-8 flex flex-wrap items-end gap-3 rounded-2xl border border-[#D4AF37]/20 bg-[#12110E] p-5"
+          className="mt-8 flex flex-wrap items-end gap-3 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5"
         >
           <div className="flex-1 min-w-[180px]">
-            <label className="text-xs text-[#B8AD96]">Add 3rd Branch Name</label>
+            <label className="text-xs text-[#D6C7AE]">Add 3rd Branch Name</label>
             <input
               required
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Indiranagar Branch"
-              className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2.5 text-xs outline-none"
+              className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2.5 text-xs outline-none"
             />
           </div>
           <div className="flex-1 min-w-[220px]">
-            <label className="text-xs text-[#B8AD96]">Address</label>
+            <label className="text-xs text-[#D6C7AE]">Address</label>
             <input
               required
               value={newAddr}
               onChange={(e) => setNewAddr(e.target.value)}
               placeholder="100ft Road, Indiranagar"
-              className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#0A0A0A] px-3 py-2.5 text-xs outline-none"
+              className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2.5 text-xs outline-none"
             />
           </div>
           <button
             type="submit"
-            className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-5 py-2.5 text-xs font-bold text-[#0A0A0A]"
+            className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-5 py-2.5 text-xs font-bold text-[#14110E]"
           >
             <Plus className="h-4 w-4" /> Add Branch &amp; Clone Menu
           </button>

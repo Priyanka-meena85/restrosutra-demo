@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import crypto from 'crypto';
 import QRCode from 'qrcode';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { sanitizeText } from '@/lib/security';
@@ -26,20 +26,24 @@ export async function GET() {
   ]);
   if (error || !session) return error!;
 
-  const branches = await prisma.branch.findMany({
-    where:
-      session.user.role === UserRole.OWNER
-        ? { restaurantId: session.user.restaurantId! }
-        : session.user.role === UserRole.BRANCH_MANAGER
-        ? { id: session.user.branchId! }
-        : {},
-    include: {
-      tables: { include: { qrCode: true }, orderBy: { tableNumber: 'asc' } },
-    },
-    orderBy: { createdAt: 'asc' },
-  });
+  try {
+    const branches = await prisma.branch.findMany({
+      where:
+        session.user.role === UserRole.OWNER
+          ? { restaurantId: session.user.restaurantId! }
+          : session.user.role === UserRole.BRANCH_MANAGER
+          ? { id: session.user.branchId! }
+          : {},
+      include: {
+        tables: { include: { qrCode: true }, orderBy: { tableNumber: 'asc' } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
 
-  return NextResponse.json({ branches });
+    return NextResponse.json({ branches });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load branches');
+  }
 }
 
 export async function POST(req: NextRequest) {

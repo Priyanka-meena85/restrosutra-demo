@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import crypto from 'crypto';
 import QRCode from 'qrcode';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { sanitizeText } from '@/lib/security';
@@ -33,15 +33,19 @@ export async function GET() {
       ? { id: session.user.branchId! }
       : {};
 
-  const branches = await prisma.branch.findMany({
-    where,
-    include: {
-      tables: { include: { qrCode: true }, orderBy: { tableNumber: 'asc' } },
-    },
-    orderBy: { createdAt: 'asc' },
-  });
+  try {
+    const branches = await prisma.branch.findMany({
+      where,
+      include: {
+        tables: { include: { qrCode: true }, orderBy: { tableNumber: 'asc' } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
 
-  return NextResponse.json({ branches });
+    return NextResponse.json({ branches });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load settings');
+  }
 }
 
 export async function PATCH(req: NextRequest) {

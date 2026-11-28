@@ -2,14 +2,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #0A0A0A;
-  --bg-card: #12110E;
-  --bg-elevated: #1A1712;
-  --text-cream: #FFF8E7;
-  --text-muted: #B8AD96;
+  --bg-obsidian: #14110E;
+  --bg-card: #1E1914;
+  --bg-elevated: #28211A;
+  --text-cream: #FFF9ED;
+  --text-muted: #D6C7AE;
   --accent-gold: #D4AF37;
+  --accent-gold-bright: #FFE29A;
   --accent-gold-deep: #C9A227;
-  --accent-green: #0B3D2E;
+  --accent-green: #124E3B;
   --accent-saffron: #E87A24;
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -22,6 +23,7 @@
 
 body {
   background-color: var(--bg-obsidian);
+  background-image: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(212, 175, 55, 0.11), transparent 70%);
   color: var(--text-cream);
   font-family: var(--font-sans);
 }
@@ -31,7 +33,7 @@ body {
 }
 
 .gold-gradient-text {
-  background: linear-gradient(135deg, #FFF8E7 0%, #D4AF37 50%, #C9A227 100%);
+  background: linear-gradient(135deg, #FFF3CE 0%, #FFE29A 35%, #D4AF37 75%, #C9A227 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -96,11 +98,11 @@ body {
 @keyframes goldDust {
   0%, 100% {
     transform: translateY(0) translateX(0);
-    opacity: 0.2;
+    opacity: 0.25;
   }
   50% {
     transform: translateY(-18px) translateX(6px);
-    opacity: 0.65;
+    opacity: 0.7;
   }
 }
 
@@ -114,9 +116,9 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0A0A0A;
+  background: #14110E;
 }
 ::-webkit-scrollbar-thumb {
-  background: #332A18;
+  background: #463822;
   border-radius: 9999px;
 }

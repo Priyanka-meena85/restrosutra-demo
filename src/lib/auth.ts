@@ -123,15 +123,19 @@ export const authOptions: NextAuthOptions = {
         token.restaurantId = user.restaurantId;
         token.branchId = user.branchId;
       } else if (token.email) {
-        const dbUser = await prisma.user.findUnique({
-          where: { email: token.email },
-          select: { id: true, role: true, restaurantId: true, branchId: true, isActive: true },
-        });
-        if (dbUser && dbUser.isActive) {
-          token.id = dbUser.id;
-          token.role = dbUser.role;
-          token.restaurantId = dbUser.restaurantId;
-          token.branchId = dbUser.branchId;
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { email: token.email },
+            select: { id: true, role: true, restaurantId: true, branchId: true, isActive: true },
+          });
+          if (dbUser && dbUser.isActive) {
+            token.id = dbUser.id;
+            token.role = dbUser.role;
+            token.restaurantId = dbUser.restaurantId;
+            token.branchId = dbUser.branchId;
+          }
+        } catch {
+          // Keep existing JWT claims if database is temporarily unreachable
         }
       }
       return token;

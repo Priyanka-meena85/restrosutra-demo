@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { emitRealtimeEvent } from '@/lib/realtime';
@@ -34,12 +34,16 @@ export async function GET(req: NextRequest) {
   ]);
   if (branchErr) return branchErr;
 
-  const stockItems = await prisma.stockItem.findMany({
-    where: { branchId },
-    orderBy: { name: 'asc' },
-  });
+  try {
+    const stockItems = await prisma.stockItem.findMany({
+      where: { branchId },
+      orderBy: { name: 'asc' },
+    });
 
-  return NextResponse.json({ stockItems });
+    return NextResponse.json({ stockItems });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load stock');
+  }
 }
 
 export async function PATCH(req: NextRequest) {

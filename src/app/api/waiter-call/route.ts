@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { prisma } from '@/lib/prisma';
+import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireBranchAccess, requireRole } from '@/lib/auth';
 import { emitRealtimeEvent } from '@/lib/realtime';
 import { checkRateLimit, verifySameOrigin } from '@/lib/security';
@@ -33,12 +33,16 @@ export async function GET(req: NextRequest) {
   ]);
   if (branchErr) return branchErr;
 
-  const calls = await prisma.waiterCall.findMany({
-    where: { branchId, status: 'PENDING' },
-    orderBy: { createdAt: 'desc' },
-  });
+  try {
+    const calls = await prisma.waiterCall.findMany({
+      where: { branchId, status: 'PENDING' },
+      orderBy: { createdAt: 'desc' },
+    });
 
-  return NextResponse.json({ calls });
+    return NextResponse.json({ calls });
+  } catch (err) {
+    return dbErrorResponse(err, 'Failed to load waiter calls');
+  }
 }
 
 export async function POST(req: NextRequest) {
