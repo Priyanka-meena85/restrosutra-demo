@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QRSeva — Complete Restaurant OS
+**Tagline:** *Ek QR Se Pura Restaurant Chalega, Ek Login Se Saari Branches*
 
-## Getting Started
+Production-ready multi-branch Restaurant POS, QR Ordering, Kitchen Display System (KDS), Razorpay/UPI Split Billing, n8n + Google Sheets + WhatsApp Cloud API Automation, and Super Admin SaaS platform.
 
-First, run the development server:
+## Tech Stack
+- **Frontend:** Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, Lucide Icons
+- **Backend & ORM:** Next.js API Routes + Prisma ORM + PostgreSQL (Supabase / Neon compatible)
+- **Auth & Security:** NextAuth.js (Password + Email OTP + Google OAuth), RBAC (`SUPER_ADMIN`, `OWNER`, `BRANCH_MANAGER`, `KITCHEN_STAFF`, `WAITER`), `bcryptjs`, Zod validation, Rate Limiting, Haversine 100m GPS verification, Audit Logs, PostgreSQL RLS (`prisma/rls.sql`)
+- **Payments:** Razorpay (Test/Live toggle) + Dynamic UPI Intent QR + Split Billing
+- **Realtime:** Built-in SSE Event Bus (`/api/realtime/stream`) + optional Supabase Realtime
+- **Automation:** n8n workflow (`n8n/qrseva-workflow.json`), Google Sheets sync, Meta WhatsApp Cloud API
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Demo Credentials (Spice Garden)
+- **Owner (All Branches):** `owner@spicegarden.com` / `demo1234`
+- **Purani Branch Manager:** `manager.purani@spicegarden.com` / `demo1234`
+- **Purani Kitchen (KDS):** `kitchen.purani@spicegarden.com` / `demo1234`
+- **Waiter Ali (Purani):** `ali@spicegarden.com` / `demo1234`
+- **Super Admin (SaaS):** `admin@qrseva.in` / `admin1234`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Quick Start (Local)
+1. Copy `.env.example` to `.env` and set your PostgreSQL `DATABASE_URL` & `NEXTAUTH_SECRET`.
+2. Install dependencies & push schema:
+   ```bash
+   npm install
+   npx prisma generate
+   npx prisma db push
+   npm run db:seed
+   ```
+3. Run the dev server:
+   ```bash
+   npm run dev
+   ```
+4. Open:
+   - Home & Portals: `http://localhost:3000`
+   - Purani Branch Table 1 QR Menu: `http://localhost:3000/menu/purani-branch/1`
+   - Mall Branch Table 1 QR Menu: `http://localhost:3000/menu/mall-branch/1`
+   - Kitchen Display (KDS): `http://localhost:3000/kds`
+   - Owner Multi-Branch Dashboard: `http://localhost:3000/owner`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy to Vercel + Supabase
+1. Create a Supabase project and copy `DATABASE_URL` (pooled) and `DIRECT_URL` (session/direct).
+2. Run `npx prisma db push`, `npm run db:seed`, and apply `prisma/rls.sql` in Supabase SQL Editor.
+3. Import repo in Vercel, add all keys from `.env.example`, and deploy.

@@ -1,0 +1,169 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Navbar } from '@/components/ui/Navbar';
+import { ShieldCheck, IndianRupee, Building2, Power } from 'lucide-react';
+
+interface AdminResponse {
+  metrics: {
+    totalRestaurants: number;
+    activeRestaurants: number;
+    totalMRR: number;
+    trialCount: number;
+  };
+  restaurants: Array<{
+    id: string;
+    name: string;
+    ownerEmail: string;
+    isActive: boolean;
+    branches: Array<{ id: string; name: string }>;
+    subscriptions: Array<{
+      plan: string;
+      status: string;
+      setupFee: number;
+      monthlyFee: number;
+    }>;
+  }>;
+}
+
+export default function SuperAdminPage() {
+  const [data, setData] = useState<AdminResponse | null>(null);
+
+  const load = async () => {
+    const res = await fetch('/api/admin/restaurants');
+    if (res.ok) setData(await res.json());
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const toggleActive = async (restaurantId: string, isActive: boolean) => {
+    await fetch('/api/admin/restaurants', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restaurantId, isActive: !isActive }),
+    });
+    load();
+  };
+
+  const changePlan = async (restaurantId: string, plan: string) => {
+    await fetch('/api/admin/restaurants', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restaurantId, plan, status: 'ACTIVE' }),
+    });
+    load();
+  };
+
+  return (
+    <div className="min-h-screen bg-[#120E0C] text-[#FBF5EC]">
+      <Navbar title="Super Admin SaaS" />
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="flex items-center gap-3">
+          <ShieldCheck className="h-7 w-7 text-[#E87A24]" />
+          <div>
+            <h1 className="font-display text-2xl font-bold">QRSeva Platform Control</h1>
+            <p className="text-xs text-[#B8A99A]">
+              Starter (Rs 15,000 + Rs 1,999/mo) • Growth (Rs 25,000 + Rs 3,499/mo) • Brand (Rs 49,000 + Rs 5,999/mo)
+            </p>
+          </div>
+        </div>
+
+        {data && (
+          <>
+            <div className="mt-6 grid gap-4 sm:grid-cols-4">
+              <div className="rounded-2xl border border-[#FBF5EC]/10 bg-[#1C1512] p-5">
+                <div className="flex items-center justify-between text-xs text-[#B8A99A]">
+                  <span>Total MRR</span>
+                  <IndianRupee className="h-4 w-4 text-[#E87A24]" />
+                </div>
+                <div className="font-display mt-2 text-3xl font-bold text-[#E87A24]">
+                  Rs {data.metrics.totalMRR.toLocaleString('en-IN')}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-[#FBF5EC]/10 bg-[#1C1512] p-5">
+                <div className="flex items-center justify-between text-xs text-[#B8A99A]">
+                  <span>Total Restaurants</span>
+                  <Building2 className="h-4 w-4 text-emerald-400" />
+                </div>
+                <div className="font-display mt-2 text-3xl font-bold">
+                  {data.metrics.totalRestaurants}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-[#FBF5EC]/10 bg-[#1C1512] p-5">
+                <div className="text-xs text-[#B8A99A]">Active Clients</div>
+                <div className="font-display mt-2 text-3xl font-bold text-emerald-400">
+                  {data.metrics.activeRestaurants}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-[#FBF5EC]/10 bg-[#1C1512] p-5">
+                <div className="text-xs text-[#B8A99A]">In Trial</div>
+                <div className="font-display mt-2 text-3xl font-bold">{data.metrics.trialCount}</div>
+              </div>
+            </div>
+
+            <div className="mt-6 overflow-x-auto rounded-2xl border border-[#FBF5EC]/10 bg-[#1C1512]">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#FBF5EC]/10 bg-[#271E19] text-[#B8A99A]">
+                  <tr>
+                    <th className="p-4">Restaurant</th>
+                    <th className="p-4">Owner</th>
+                    <th className="p-4">Branches</th>
+                    <th className="p-4">Plan &amp; Fee</th>
+                    <th className="p-4">Status</th>
+                    <th className="p-4">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#FBF5EC]/10">
+                  {data.restaurants.map((r) => {
+                    const sub = r.subscriptions[0];
+                    return (
+                      <tr key={r.id}>
+                        <td className="p-4 font-semibold text-[#FBF5EC]">{r.name}</td>
+                        <td className="p-4 text-[#B8A99A]">{r.ownerEmail}</td>
+                        <td className="p-4">{r.branches.length}</td>
+                        <td className="p-4">
+                          <select
+                            value={sub?.plan || 'STARTER'}
+                            onChange={(e) => changePlan(r.id, e.target.value)}
+                            className="rounded-lg border border-[#FBF5EC]/15 bg-[#120E0C] px-2 py-1 text-xs"
+                          >
+                            <option value="STARTER">Starter (Rs 1,999/mo)</option>
+                            <option value="GROWTH">Growth (Rs 3,499/mo)</option>
+                            <option value="BRAND">Brand (Rs 5,999/mo)</option>
+                          </select>
+                        </td>
+                        <td className="p-4">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                              r.isActive
+                                ? 'bg-[#1E4D3B] text-emerald-200'
+                                : 'bg-red-500/20 text-red-300'
+                            }`}
+                          >
+                            {r.isActive ? sub?.status || 'ACTIVE' : 'DEACTIVATED'}
+                          </span>
+                        </td>
+                        <td className="p-4">
+                          <button
+                            onClick={() => toggleActive(r.id, r.isActive)}
+                            className="flex items-center gap-1 rounded-lg border border-[#FBF5EC]/15 bg-[#271E19] px-3 py-1.5 font-semibold hover:border-[#E87A24]"
+                          >
+                            <Power className="h-3.5 w-3.5" />
+                            {r.isActive ? 'Deactivate' : 'Activate'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

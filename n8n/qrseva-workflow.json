@@ -1,0 +1,53 @@
+{
+  "name": "QRSeva - Order to Google Sheets & WhatsApp Automation",
+  "nodes": [
+    {
+      "name": "QRSeva Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [240, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qrseva-order"
+      }
+    },
+    {
+      "name": "Format Order & Customer Data",
+      "type": "n8n-nodes-base.function",
+      "position": [480, 300],
+      "parameters": {
+        "functionCode": "const body = items[0].json;\nreturn [{ json: {\n  orderNumber: body.orderNumber,\n  branchName: body.branchName,\n  customerName: body.customerName || 'Guest',\n  customerPhone: body.customerPhone || '',\n  totalAmount: body.totalAmount,\n  itemsSummary: (body.items || []).map(i => `${i.quantity}x ${i.name}`).join(', '),\n  lastVisit: body.createdAt\n}}];"
+      }
+    },
+    {
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [720, 220],
+      "parameters": {
+        "operation": "append",
+        "sheetName": "Orders_And_Customers"
+      }
+    },
+    {
+      "name": "Send WhatsApp Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [720, 380],
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v20.0/{{$env.WHATSAPP_PHONE_NUMBER_ID}}/messages"
+      }
+    }
+  ],
+  "connections": {
+    "QRSeva Order Webhook": {
+      "main": [[{ "node": "Format Order & Customer Data", "type": "main", "index": 0 }]]
+    },
+    "Format Order & Customer Data": {
+      "main": [
+        [
+          { "node": "Append to Google Sheets", "type": "main", "index": 0 },
+          { "node": "Send WhatsApp Confirmation", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  }
+}
