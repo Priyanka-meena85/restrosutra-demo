@@ -24,10 +24,15 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const token = await getToken({
-    req,
-    secret: process.env.NEXTAUTH_SECRET || 'restrosutra-dev-secret-change-in-production-2026',
-  });
+  const isHttps =
+    req.nextUrl.protocol === 'https:' ||
+    req.headers.get('x-forwarded-proto') === 'https';
+  const secret =
+    process.env.NEXTAUTH_SECRET || 'restrosutra-dev-secret-change-in-production-2026';
+
+  const token =
+    (await getToken({ req, secret, secureCookie: isHttps })) ??
+    (await getToken({ req, secret, secureCookie: !isHttps }));
 
   if (!token) {
     const loginUrl = new URL('/login', req.url);
