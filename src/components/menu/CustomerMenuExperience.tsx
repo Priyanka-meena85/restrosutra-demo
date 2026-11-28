@@ -245,7 +245,7 @@ export function CustomerMenuExperience({
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-black shadow-[0_0_12px_rgba(212,175,55,0.3)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.jpg" alt="Restro Sutra" className="h-full w-full object-cover" />
+              <img src="/logo.webp" alt="Restro Sutra" width={36} height={36} className="h-full w-full object-cover" />
             </div>
             <div>
               <h1 className="font-display text-lg font-bold text-[#FFF8E7]">{restaurantName}</h1>
@@ -356,6 +356,9 @@ export function CustomerMenuExperience({
                   <img
                     src={item.imageUrl}
                     alt={item.name}
+                    loading="lazy"
+                    width={96}
+                    height={96}
                     className="h-full w-full object-cover"
                   />
                   {item.isAvailable && item.category !== 'Desserts' && item.category !== 'Sides' && (

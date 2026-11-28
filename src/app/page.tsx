@@ -20,7 +20,9 @@ import {
   Star,
   Phone,
   Mail,
+  X,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import {
   AnimatedCounter,
   Floating3DQR,
@@ -97,17 +99,39 @@ const FAQS = [
 export default function HomePage() {
   const [activeStep, setActiveStep] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [showEnquiryModal, setShowEnquiryModal] = useState(false);
   const currentStep = HOW_IT_WORKS_STEPS[activeStep];
 
+  // Phase 4: Zero popups for first 30 seconds; show only at 30s or desktop exit-intent
+  useEffect(() => {
+    let dismissed = false;
+    const timer = setTimeout(() => {
+      if (!dismissed) setShowEnquiryModal(true);
+    }, 30000);
+
+    const onMouseLeave = (e: MouseEvent) => {
+      if (e.clientY <= 0 && !dismissed) {
+        dismissed = true;
+        setShowEnquiryModal(true);
+      }
+    };
+    document.addEventListener('mouseleave', onMouseLeave);
+
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('mouseleave', onMouseLeave);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-[#FFF8E7] scroll-smooth">
+    <div className="min-h-screen bg-[#0A0A0A] pb-24 md:pb-0 text-[#FFF8E7] scroll-smooth">
       {/* SECTION 1: STICKY HEADER */}
       <header className="sticky top-0 z-50 border-b border-[#D4AF37]/20 bg-[#0A0A0A]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="h-9 w-9 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-black shadow-[0_0_16px_rgba(212,175,55,0.4)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.jpg" alt="Restro Sutra" className="h-full w-full object-cover" />
+              <img src="/logo.webp" alt="Restro Sutra" width={36} height={36} fetchPriority="high" className="h-full w-full object-cover" />
             </div>
             <span className="font-display text-lg font-bold tracking-tight gold-gradient-text">
               Restro Sutra
@@ -154,20 +178,14 @@ export default function HomePage() {
                   Paper chit band. Leakage band. Zomato ko 25% commission band.
                 </p>
 
-                <div className="mt-7 flex flex-wrap gap-3">
+                <div className="mt-7">
                   <Link
                     href="/menu/spice-garden"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-6 py-3.5 text-sm font-bold text-[#0A0A0A] shadow-[0_10px_30px_rgba(212,175,55,0.3)] transition hover:brightness-110"
+                    className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] px-7 py-3.5 text-sm font-bold text-[#0A0A0A] shadow-[0_10px_30px_rgba(212,175,55,0.3)] transition hover:brightness-110"
                   >
                     Live Demo Dekho
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <a
-                    href="#final-cta"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#12110E] px-6 py-3.5 text-sm font-semibold text-[#FFF8E7] transition hover:border-[#D4AF37]"
-                  >
-                    Free Demo Book Karo
-                  </a>
                 </div>
 
                 <p className="mt-5 text-xs font-semibold tracking-wide text-[#D4AF37]">
@@ -228,20 +246,16 @@ export default function HomePage() {
               </motion.div>
             </div>
 
-            {/* Bottom Marquee */}
+            {/* Bottom Marquee (lightweight CSS) */}
             <div className="mt-12 overflow-hidden border-t border-[#D4AF37]/15 pt-4">
-              <motion.div
-                animate={{ x: ['0%', '-50%'] }}
-                transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-                className="flex whitespace-nowrap text-xs font-semibold tracking-widest text-[#D4AF37]/90 uppercase"
-              >
+              <div className="animate-marquee flex w-max whitespace-nowrap text-xs font-semibold tracking-widest text-[#D4AF37]/90 uppercase">
                 <span className="mr-10">
                   Dine-in • Takeaway • Delivery • WhatsApp Ordering • Kitchen Dashboard • Multi-Branch
                 </span>
                 <span className="mr-10">
                   Dine-in • Takeaway • Delivery • WhatsApp Ordering • Kitchen Dashboard • Multi-Branch
                 </span>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
@@ -698,21 +712,21 @@ export default function HomePage() {
                 rest: 'Spice Garden Owner',
                 quote:
                   'Pehle raat ko hisaab ke liye 1 ghanta lagta tha, ab 2 minute me pata chal jata hai kitna bika.',
-                img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&q=80',
+                img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fm=webp&w=120&q=75',
               },
               {
                 name: 'Rohan Deshmukh',
                 rest: 'Mall Branch Owner',
                 quote:
                   'Ab mujhe dono branch ke liye call nahi karna padta, ek screen par sab dikhta hai.',
-                img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&q=80',
+                img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fm=webp&w=120&q=75',
               },
               {
                 name: 'Ananya Verma',
                 rest: 'Cafe Owner',
                 quote:
                   'WhatsApp offer se purane customers wapas aane lage, Zomato ko commission dena band ho gaya.',
-                img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&q=80',
+                img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fm=webp&w=120&q=75',
               },
             ].map((t) => (
               <div
@@ -733,6 +747,8 @@ export default function HomePage() {
                     src={t.img}
                     alt={t.name}
                     loading="lazy"
+                    width={40}
+                    height={40}
                     className="h-10 w-10 rounded-full object-cover border border-[#D4AF37]/40"
                   />
                   <div>
@@ -837,7 +853,7 @@ export default function HomePage() {
               <Link href="/" className="flex items-center gap-3 group">
                 <div className="h-10 w-10 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-black shadow-[0_0_16px_rgba(212,175,55,0.3)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/logo.jpg" alt="Restro Sutra" className="h-full w-full object-cover" />
+                  <img src="/logo.webp" alt="Restro Sutra" width={40} height={40} loading="lazy" className="h-full w-full object-cover" />
                 </div>
                 <div>
                   <div className="font-display text-lg font-bold gold-gradient-text">Restro Sutra</div>
@@ -963,6 +979,78 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* PHASE 3: MOBILE THUMB-ZONE STICKY CTA BAR (min 56px buttons) */}
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#D4AF37]/30 bg-[#0A0A0A]/95 p-2.5 backdrop-blur-md md:hidden">
+        <div className="mx-auto grid max-w-md grid-cols-2 gap-2.5">
+          <a
+            href="tel:+919876543210"
+            className="flex min-h-[56px] items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#12110E] text-sm font-bold text-[#FFF8E7] active:scale-95"
+          >
+            <Phone className="h-4 w-4 text-[#D4AF37]" />
+            Call Now
+          </a>
+          <a
+            href="https://wa.me/919876543210?text=Hi%2C%20I%20want%20to%20enquire"
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-[56px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C9A227] text-sm font-bold text-[#0A0A0A] active:scale-95"
+          >
+            <MessageSquare className="h-4 w-4" />
+            WhatsApp
+          </a>
+        </div>
+      </div>
+
+      {/* PHASE 4: 30s DELAYED / EXIT-INTENT POPUP (Zero popups in first 5s) */}
+      <AnimatePresence>
+        {showEnquiryModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          >
+            <div className="relative w-full max-w-md rounded-3xl border border-[#D4AF37]/45 bg-[#12110E] p-7 shadow-2xl">
+              <button
+                type="button"
+                aria-label="Close popup"
+                onClick={() => setShowEnquiryModal(false)}
+                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-[#D4AF37]/30 bg-[#1A1712] text-[#FFF8E7] hover:border-[#D4AF37]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              <div className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                Free 2-Day Restaurant Setup
+              </div>
+              <h3 className="font-display mt-2 text-2xl font-bold text-[#FFF8E7]">
+                Apne Restaurant Ka Live Demo Dekhein
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#B8AD96]">
+                0% commission QR ordering, Kitchen KDS, aur WhatsApp Wapas-Bulao automation — 2 din me live.
+              </p>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <a
+                  href="tel:+919876543210"
+                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#0A0A0A] text-xs font-bold text-[#FFF8E7]"
+                >
+                  <Phone className="h-4 w-4 text-[#D4AF37]" /> Call Now
+                </a>
+                <a
+                  href="https://wa.me/919876543210?text=Hi%2C%20I%20want%20to%20enquire"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#E87A24] text-xs font-bold text-[#0A0A0A]"
+                >
+                  <MessageSquare className="h-4 w-4" /> WhatsApp
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
