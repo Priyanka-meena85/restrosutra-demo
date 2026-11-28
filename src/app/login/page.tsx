@@ -145,10 +145,10 @@ export default function LoginPage() {
         <div className="flex items-center gap-3.5">
           <div className="h-12 w-12 overflow-hidden rounded-xl border border-[#D4AF37]/45 bg-black">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.webp" alt="Restro Sutra" width={48} height={48} className="h-full w-full object-cover" />
+            <img src="/logo.webp" alt="RestoNexa" width={48} height={48} className="h-full w-full object-cover" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold gold-gradient-text">Restro Sutra</h1>
+            <h1 className="font-display text-2xl font-bold gold-gradient-text">RestoNexa</h1>
             <p className="text-xs text-[#D6C7AE]">Ek Sutra, Pura Restaurant.</p>
           </div>
         </div>
@@ -343,7 +343,7 @@ export default function LoginPage() {
                 : 'Signing in...'
               : mode === 'signup'
                 ? 'Create Restaurant Account (Free Trial)'
-                : 'Sign In to Restro Sutra'}
+                : 'Sign In to RestoNexa'}
           </button>
         </form>
 

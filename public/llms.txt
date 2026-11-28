@@ -1,6 +1,6 @@
-# Restro Sutra — Ek Sutra, Pura Restaurant.
+# RestoNexa — Complete Restaurant OS
 
-> Restro Sutra is a multi-branch Restaurant OS providing 0% commission QR ordering, real-time Kitchen Display Systems (KDS), 100m GPS-verified dine-in security, split UPI/Razorpay billing, and WhatsApp + n8n automation for Indian restaurants.
+> RestoNexa is a multi-branch Restaurant OS providing 0% commission QR ordering, real-time Kitchen Display Systems (KDS), 100m GPS-verified dine-in security, split UPI/Razorpay billing, and WhatsApp + n8n automation for Indian restaurants.
 
 ## Public Pages
 - [Homepage](/) — Overview, features, interactive 5-step demo, multi-branch showcase, pricing, and FAQs.
@@ -14,5 +14,5 @@
 - **Brand**: Rs 49,000 setup + Rs 5,999/month (Unlimited branches, menu sync & price overrides, separate & combined Z-reports)
 
 ## Contact
-- Email: hello@restrosutra.in
+- Email: hello@restonexa.in
 - Phone: +91 98765 43210

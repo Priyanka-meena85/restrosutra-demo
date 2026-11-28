@@ -6,17 +6,17 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4567';
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
-  title: 'Restro Sutra — Ek Sutra, Pura Restaurant.',
+  title: 'RestoNexa — Complete Restaurant OS',
   description: 'Ek QR Se Pura Restaurant Chalega, Ek Sutra Se Saari Branches. 0% Commission QR Ordering, Kitchen Display (KDS) & Multi-Branch POS.',
   icons: {
     icon: '/logo.jpg',
     apple: '/logo.jpg',
   },
   openGraph: {
-    title: 'Restro Sutra — Ek Sutra, Pura Restaurant.',
+    title: 'RestoNexa — Complete Restaurant OS',
     description: 'Ek QR Se Pura Restaurant Chalega, Ek Sutra Se Saari Branches. Paper chit band, leakage band, 0% commission.',
     url: appUrl,
-    siteName: 'Restro Sutra',
+    siteName: 'RestoNexa',
     locale: 'en_IN',
     type: 'website',
     images: [
@@ -24,13 +24,13 @@ export const metadata: Metadata = {
         url: '/logo.jpg',
         width: 1024,
         height: 1024,
-        alt: 'Restro Sutra — Ek Sutra, Pura Restaurant.',
+        alt: 'RestoNexa — Complete Restaurant OS',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Restro Sutra — Ek Sutra, Pura Restaurant.',
+    title: 'RestoNexa — Complete Restaurant OS',
     description: 'Ek QR Se Pura Restaurant Chalega, Ek Sutra Se Saari Branches.',
     images: ['/logo.jpg'],
   },

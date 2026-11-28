@@ -36,11 +36,11 @@ export function Navbar({ title }: { title?: string }) {
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="h-9 w-9 overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-black shadow-[0_0_16px_rgba(212,175,55,0.35)] transition group-hover:shadow-[0_0_22px_rgba(212,175,55,0.55)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.jpg" alt="RestroSutra" className="h-full w-full object-cover" />
+              <img src="/logo.webp" alt="RestoNexa" width={36} height={36} className="h-full w-full object-cover" />
             </div>
             <div>
               <span className="font-display text-lg font-bold tracking-tight gold-gradient-text">
-                RestroSutra
+                RestoNexa
               </span>
               {title && (
                 <span className="ml-2 hidden rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#D4AF37] xl:inline-block">

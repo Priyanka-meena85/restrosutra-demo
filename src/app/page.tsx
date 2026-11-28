@@ -291,7 +291,7 @@ export default function HomePage() {
                     <span className="rounded-full bg-[#D4AF37] px-3 py-0.5 font-bold text-[#14110E]">
                       {currentStep.badge}
                     </span>
-                    <span className="text-[#D6C7AE]">Restro Sutra Flow</span>
+                    <span className="text-[#D6C7AE]">RestoNexa Flow</span>
                   </div>
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -827,10 +827,10 @@ export default function HomePage() {
               <Link href="/" className="flex items-center gap-3 group">
                 <div className="h-10 w-10 overflow-hidden rounded-xl border border-[#D4AF37]/50 bg-black shadow-[0_0_16px_rgba(212,175,55,0.3)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/logo.webp" alt="Restro Sutra" width={40} height={40} loading="lazy" className="h-full w-full object-cover" />
+                  <img src="/logo.webp" alt="RestoNexa" width={40} height={40} loading="lazy" className="h-full w-full object-cover" />
                 </div>
                 <div>
-                  <div className="font-display text-lg font-bold gold-gradient-text">Restro Sutra</div>
+                  <div className="font-display text-lg font-bold gold-gradient-text">RestoNexa</div>
                   <div className="text-[11px] text-[#D4AF37]">Ek Sutra, Pura Restaurant.</div>
                 </div>
               </Link>
@@ -922,7 +922,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="h-3.5 w-3.5 text-[#D4AF37]" />
-                  <span>hello@restrosutra.in</span>
+                  <span>hello@restonexa.in</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
@@ -942,7 +942,7 @@ export default function HomePage() {
 
           {/* Bottom Legal & Status Bar */}
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-[#D4AF37]/15 pt-6 text-[11px] sm:flex-row">
-            <div>© {new Date().getFullYear()} Restro Sutra. All rights reserved.</div>
+            <div>© {new Date().getFullYear()} RestoNexa. All rights reserved.</div>
             <div className="text-[#D4AF37] font-medium">
               Ek QR Se Pura Restaurant Chalega, Ek Sutra Se Saari Branches.
             </div>
