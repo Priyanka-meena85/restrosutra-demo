@@ -9,8 +9,7 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ nextauth: string[] }> }
 ) {
-  const params = await context.params;
-  return authHandler(req, { params });
+  return authHandler(req, context);
 }
 
 export async function POST(
@@ -24,6 +23,5 @@ export async function POST(
       { status: 429 }
     );
   }
-  const params = await context.params;
-  return authHandler(req, { params });
+  return authHandler(req, context);
 }

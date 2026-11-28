@@ -102,6 +102,13 @@ export async function GET(
       items,
     });
   } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to load menu';
+    if (message.includes("Can't reach database server")) {
+      return NextResponse.json(
+        { error: 'Database not connected. Start PostgreSQL and run: npx prisma db push && npm run db:seed' },
+        { status: 503 }
+      );
+    }
     console.error('GET /api/menu/[branchSlug] error:', err);
     return NextResponse.json({ error: 'Failed to load menu' }, { status: 500 });
   }

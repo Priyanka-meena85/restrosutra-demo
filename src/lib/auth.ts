@@ -9,20 +9,18 @@ import { NextResponse } from 'next/server';
 export const authOptions: NextAuthOptions = {
   secret:
     process.env.NEXTAUTH_SECRET ||
-    (process.env.NODE_ENV === 'production'
-      ? undefined
-      : 'restrosutra-dev-secret-change-in-production-2026'),
+    'restrosutra-dev-secret-change-in-production-2026',
   cookies: {
     sessionToken: {
       name:
-        process.env.NODE_ENV === 'production'
+        process.env.NEXTAUTH_URL?.startsWith('https://')
           ? '__Secure-next-auth.session-token'
           : 'next-auth.session-token',
       options: {
         httpOnly: true,
         sameSite: 'lax',
         path: '/',
-        secure: process.env.NODE_ENV === 'production',
+        secure: Boolean(process.env.NEXTAUTH_URL?.startsWith('https://')),
       },
     },
   },
