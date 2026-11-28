@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
-import { Receipt, IndianRupee, Split } from 'lucide-react';
+import { printGstBill } from '@/lib/print';
+import { Receipt, IndianRupee, Split, Printer } from 'lucide-react';
 
 interface ZReport {
   branchId: string;
@@ -180,6 +181,19 @@ export default function BillingPage() {
                   <span className="font-bold flex items-center gap-1">
                     <IndianRupee className="h-3.5 w-3.5" /> {o.totalAmount}
                   </span>
+                  <button
+                    onClick={() =>
+                      printGstBill({
+                        branchName: reports[0]?.branchName,
+                        gstNumber: reports[0]?.gstNumber,
+                        orderNumber: o.orderNumber,
+                        totalAmount: o.totalAmount,
+                      })
+                    }
+                    className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 px-3 py-1.5 font-semibold text-[#D4AF37]"
+                  >
+                    <Printer className="h-3.5 w-3.5" /> GST Bill
+                  </button>
                   <button
                     onClick={() => settleHalfSplit(o)}
                     className="flex items-center gap-1.5 rounded-lg bg-[#E87A24] px-3 py-1.5 font-bold text-[#14110E]"

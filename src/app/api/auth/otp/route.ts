@@ -34,9 +34,24 @@ export async function POST(req: NextRequest) {
       data: { email, code, expiresAt },
     });
 
-    // In production, integrate Resend/SES/SMTP here.
-    if (process.env.NODE_ENV !== 'production') {
-      console.log(`[Restro Sutra OTP] Login code for ${email}: ${code}`);
+    // Send via Resend if configured in production
+    const resendKey = process.env.RESEND_API_KEY;
+    if (resendKey) {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM || 'RestroNexa <onboarding@resend.dev>',
+          to: [email],
+          subject: 'Your RestroNexa Login OTP',
+          text: `Your 6-digit RestroNexa login OTP is ${code}. It expires in 10 minutes.`,
+        }),
+      }).catch((e) => console.error('Resend OTP email failed:', e));
+    } else if (process.env.NODE_ENV !== 'production') {
+      console.log(`[RestroNexa OTP] Login code for ${email}: ${code}`);
     }
 
     return NextResponse.json({

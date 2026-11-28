@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
-import { Settings, QrCode, MapPin, Save, Plus } from 'lucide-react';
+import { Settings, QrCode, MapPin, Save, Plus, Users } from 'lucide-react';
 
 interface BranchSettings {
   id: string;
@@ -21,9 +21,24 @@ interface BranchSettings {
   }>;
 }
 
+interface StaffRow {
+  id: string;
+  name: string;
+  role: string;
+  isOnDuty: boolean;
+  branch: { id: string; name: string };
+  user: { email: string; isActive: boolean };
+}
+
 export default function SettingsPage() {
   useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [branches, setBranches] = useState<BranchSettings[]>([]);
+  const [staffList, setStaffList] = useState<StaffRow[]>([]);
+  const [staffName, setStaffName] = useState('');
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffPass, setStaffPass] = useState('demo1234');
+  const [staffRole, setStaffRole] = useState<'WAITER' | 'KITCHEN_STAFF' | 'BRANCH_MANAGER'>('WAITER');
+  const [staffBranchId, setStaffBranchId] = useState('');
   const [toast, setToast] = useState('');
 
   const showToast = (msg: string) => {
@@ -32,24 +47,69 @@ export default function SettingsPage() {
   };
 
   const reload = useCallback(async () => {
-    const res = await fetch('/api/settings');
+    const [res, sRes] = await Promise.all([fetch('/api/settings'), fetch('/api/staff')]);
     if (res.ok) {
       const d = await res.json();
       setBranches(d.branches || []);
+      if (d.branches?.[0]?.id) setStaffBranchId((prev) => prev || d.branches[0].id);
+    }
+    if (sRes.ok) {
+      const s = await sRes.json();
+      setStaffList(s.staff || []);
     }
   }, []);
 
   useEffect(() => {
     let active = true;
-    fetch('/api/settings')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (active && d) setBranches(d.branches || []);
-      });
+    Promise.all([
+      fetch('/api/settings').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/staff').then((r) => (r.ok ? r.json() : null)),
+    ]).then(([d, s]) => {
+      if (!active) return;
+      if (d) {
+        setBranches(d.branches || []);
+        if (d.branches?.[0]?.id) setStaffBranchId(d.branches[0].id);
+      }
+      if (s) setStaffList(s.staff || []);
+    });
     return () => {
       active = false;
     };
   }, []);
+
+  const handleAddStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staffBranchId) return;
+    const res = await fetch('/api/staff', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        branchId: staffBranchId,
+        name: staffName,
+        email: staffEmail,
+        password: staffPass,
+        role: staffRole,
+      }),
+    });
+    const d = await res.json();
+    if (!res.ok) {
+      showToast(d.error || 'Failed to add staff');
+      return;
+    }
+    setStaffName('');
+    setStaffEmail('');
+    showToast('Staff member added!');
+    reload();
+  };
+
+  const toggleDuty = async (staffId: string, isOnDuty: boolean) => {
+    await fetch('/api/staff', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ staffId, isOnDuty: !isOnDuty }),
+    });
+    reload();
+  };
 
   const saveBranch = async (b: BranchSettings) => {
     const res = await fetch('/api/settings', {
@@ -220,6 +280,92 @@ export default function SettingsPage() {
             </div>
           </div>
         ))}
+        {/* Staff Management */}
+        <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-6 space-y-5">
+          <div className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-[#D4AF37]" />
+            <h2 className="font-display text-2xl font-bold">Staff Management</h2>
+          </div>
+
+          <form onSubmit={handleAddStaff} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 text-xs">
+            <input
+              required
+              value={staffName}
+              onChange={(e) => setStaffName(e.target.value)}
+              placeholder="Staff Name"
+              className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+            />
+            <input
+              required
+              type="email"
+              value={staffEmail}
+              onChange={(e) => setStaffEmail(e.target.value)}
+              placeholder="Email"
+              className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+            />
+            <input
+              required
+              type="password"
+              minLength={8}
+              value={staffPass}
+              onChange={(e) => setStaffPass(e.target.value)}
+              placeholder="Password (min 8)"
+              className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+            />
+            <select
+              value={staffRole}
+              onChange={(e) => setStaffRole(e.target.value as 'WAITER' | 'KITCHEN_STAFF' | 'BRANCH_MANAGER')}
+              className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+            >
+              <option value="WAITER">Waiter</option>
+              <option value="KITCHEN_STAFF">Kitchen Staff</option>
+              <option value="BRANCH_MANAGER">Branch Manager</option>
+            </select>
+            <select
+              value={staffBranchId}
+              onChange={(e) => setStaffBranchId(e.target.value)}
+              className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+            >
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              className="rounded-xl bg-[#E87A24] px-4 py-2 font-bold text-[#14110E]"
+            >
+              + Add Staff
+            </button>
+          </form>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {staffList.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center justify-between rounded-xl border border-[#D4AF37]/15 bg-[#14110E] p-3.5 text-xs"
+              >
+                <div>
+                  <div className="font-bold text-[#FFF9ED]">{s.name}</div>
+                  <div className="text-[11px] text-[#D6C7AE]">
+                    {s.role} • {s.branch.name}
+                  </div>
+                  <div className="text-[10px] text-[#D4AF37]">{s.user.email}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleDuty(s.id, s.isOnDuty)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                    s.isOnDuty ? 'bg-[#0B3D2E] text-emerald-200' : 'bg-[#28211A] text-[#D6C7AE]'
+                  }`}
+                >
+                  {s.isOnDuty ? 'On Duty' : 'Off Duty'}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );

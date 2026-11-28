@@ -4,7 +4,9 @@ import { useEffect, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
-import { Volume2, AlertTriangle, CheckCircle2, Flame, Clock, Receipt, Package } from 'lucide-react';
+import { useBranchRealtime } from '@/components/realtime/useBranchRealtime';
+import { printThermalKot } from '@/lib/print';
+import { Volume2, AlertTriangle, CheckCircle2, Flame, Clock, Receipt, Package, Printer } from 'lucide-react';
 
 interface KdsOrder {
   id: string;
@@ -98,25 +100,18 @@ export default function KitchenPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const branchId = session?.user?.branchId;
-    if (!branchId) return;
-    const es = new EventSource(`/api/realtime/stream?branchId=${branchId}`);
-    es.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data);
-        if (msg.type === 'order.created') {
-          playChime();
-          reloadAll();
-        } else if (msg.type === 'order.updated' || msg.type === 'stock.alert') {
-          reloadAll();
-        }
-      } catch {
-        // Heartbeat
-      }
-    };
-    return () => es.close();
-  }, [session?.user?.branchId, reloadAll, playChime]);
+  useBranchRealtime(session?.user?.branchId, (eventType) => {
+    if (eventType === 'order.created') {
+      playChime();
+      reloadAll();
+    } else if (
+      eventType === 'order.updated' ||
+      eventType === 'stock.alert' ||
+      eventType === 'poll.sync'
+    ) {
+      reloadAll();
+    }
+  });
 
   const updateStatus = async (orderId: string, status: string, generateBill = false) => {
     setErrorMsg('');
@@ -252,6 +247,13 @@ export default function KitchenPage() {
                     >
                       <Receipt className="h-3.5 w-3.5" />
                       {order.billGenerated ? 'Bill Generated' : 'Unbilled'}
+                      <button
+                        type="button"
+                        onClick={() => printThermalKot(order)}
+                        className="mb-1 flex items-center gap-1 rounded-md border border-[#D4AF37]/30 px-2 py-0.5 text-[11px] font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/10"
+                      >
+                        <Printer className="h-3 w-3" /> Print KOT
+                      </button>
                     </span>
                   </div>
 

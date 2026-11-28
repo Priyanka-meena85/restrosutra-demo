@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
+import { useBranchRealtime } from '@/components/realtime/useBranchRealtime';
 import { BellRing, Check, Receipt, IndianRupee } from 'lucide-react';
 
 interface WaiterCall {
@@ -57,22 +58,15 @@ export default function WaiterPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const branchId = session?.user?.branchId;
-    if (!branchId) return;
-    const es = new EventSource(`/api/realtime/stream?branchId=${branchId}`);
-    es.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data);
-        if (msg.type?.startsWith('waiter.') || msg.type?.startsWith('order.')) {
-          reloadData();
-        }
-      } catch {
-        // Ignore
-      }
-    };
-    return () => es.close();
-  }, [session?.user?.branchId, reloadData]);
+  useBranchRealtime(session?.user?.branchId, (eventType) => {
+    if (
+      eventType.startsWith('waiter.') ||
+      eventType.startsWith('order.') ||
+      eventType === 'poll.sync'
+    ) {
+      reloadData();
+    }
+  });
 
   const acknowledgeCall = async (callId: string) => {
     await fetch('/api/waiter-call', {
