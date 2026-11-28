@@ -63,8 +63,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#14110E] px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-[#D9A441]/25 bg-[#1E1914] p-8 shadow-2xl shadow-[#D9A441]/10">
+    <div className="flex min-h-screen items-center justify-center bg-[#070605] px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-[#D9A441]/25 bg-[#110E0B] p-8 shadow-2xl shadow-[#D9A441]/10">
         <div className="flex items-center gap-3.5">
           <div className="h-12 w-12 overflow-hidden rounded-xl border border-[#D9A441]/40 bg-black">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,46 +72,45 @@ export default function LoginPage() {
           </div>
           <div>
             <h1 className="font-display text-2xl font-bold gold-gradient-text">RestroSutra Login</h1>
-            <p className="text-xs text-[#D6C7AE]">Spice Garden &amp; Multi-Branch OS</p>
+            <p className="text-xs text-[#B6A88E]">Spice Garden &amp; Multi-Branch OS</p>
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-[#14110E] p-1 border border-[#D9A441]/15">
+        <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-[#070605] p-1 border border-[#D9A441]/15">
           <button
             type="button"
             onClick={() => setMode('password')}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${
-              mode === 'password'
-                ? 'bg-gradient-to-r from-[#F3C669] to-[#D9A441] text-[#14110E]'
-                : 'text-[#D6C7AE]'
-            }`}
+            className={`rounded-lg py-2 text-xs font-semibold transition ${mode === 'password'
+              ? 'bg-gradient-to-r from-[#F3C669] to-[#D9A441] text-[#070605]'
+              : 'text-[#B6A88E]'
+              }`}
           >
             Password Login
           </button>
           <button
             type="button"
             onClick={() => setMode('otp')}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${
-              mode === 'otp'
-                ? 'bg-gradient-to-r from-[#F3C669] to-[#D9A441] text-[#14110E]'
-                : 'text-[#D6C7AE]'
-            }`}
+            className={`rounded-lg py-2 text-xs font-semibold transition ${mode === 'otp'
+              ? 'bg-gradient-to-r from-[#F3C669] to-[#D9A441] text-[#070605]'
+              : 'text-[#B6A88E]'
+              }`}
           >
             Email OTP Login
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="mt-5 space-y-4">
           <div>
-            <label className="text-xs font-medium text-[#D6C7AE]">Email Address</label>
-            <div className="mt-1 flex items-center rounded-xl border border-[#D9A441]/20 bg-[#14110E] px-3">
-              <Mail className="h-4 w-4 text-[#D6C7AE]" />
+            <label className="text-xs font-medium text-[#B6A88E]">Email Address</label>
+            <div className="mt-1 flex items-center rounded-xl border border-[#D9A441]/20 bg-[#070605] px-3">
+              <Mail className="h-4 w-4 text-[#B6A88E]" />
               <input
                 type="email"
                 required
+                autoComplete="off"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-transparent px-3 py-2.5 text-sm text-[#FFF9ED] outline-none"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-[#FAF4E8] outline-none"
                 placeholder="owner@spicegarden.com"
               />
             </div>
@@ -119,22 +118,23 @@ export default function LoginPage() {
 
           {mode === 'password' ? (
             <div>
-              <label className="text-xs font-medium text-[#D6C7AE]">Password</label>
-              <div className="mt-1 flex items-center rounded-xl border border-[#D9A441]/20 bg-[#14110E] px-3">
-                <KeyRound className="h-4 w-4 text-[#D6C7AE]" />
+              <label className="text-xs font-medium text-[#B6A88E]">Password</label>
+              <div className="mt-1 flex items-center rounded-xl border border-[#D9A441]/20 bg-[#070605] px-3">
+                <KeyRound className="h-4 w-4 text-[#B6A88E]" />
                 <input
                   type="password"
                   required
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-transparent px-3 py-2.5 text-sm text-[#FFF9ED] outline-none"
+                  className="w-full bg-transparent px-3 py-2.5 text-sm text-[#FAF4E8] outline-none"
                 />
               </div>
             </div>
           ) : (
             <div>
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-[#D6C7AE]">6-Digit OTP</label>
+                <label className="text-xs font-medium text-[#B6A88E]">6-Digit OTP</label>
                 <button
                   type="button"
                   onClick={handleRequestOtp}
@@ -149,7 +149,7 @@ export default function LoginPage() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 placeholder="Enter 6-digit code"
-                className="mt-1 w-full rounded-xl border border-[#D9A441]/20 bg-[#14110E] px-3 py-2.5 text-sm text-[#FFF9ED] outline-none"
+                className="mt-1 w-full rounded-xl border border-[#D9A441]/20 bg-[#070605] px-3 py-2.5 text-sm text-[#FAF4E8] outline-none"
               />
               {otpSentMsg && <p className="mt-1.5 text-xs text-emerald-400">{otpSentMsg}</p>}
             </div>
@@ -164,7 +164,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] py-3 text-sm font-bold text-[#14110E] transition hover:opacity-95 disabled:opacity-50"
+            className="w-full rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] py-3 text-sm font-bold text-[#070605] transition hover:opacity-95 disabled:opacity-50"
           >
             {loading ? 'Signing in...' : 'Sign In to RestroSutra'}
           </button>
@@ -180,39 +180,39 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => quickFill('owner@spicegarden.com', 'demo1234')}
-              className="rounded-lg border border-[#D9A441]/15 bg-[#28211A] px-2.5 py-2 text-left hover:border-[#D9A441]"
+              className="rounded-lg border border-[#D9A441]/15 bg-[#1A1510] px-2.5 py-2 text-left hover:border-[#D9A441]"
             >
-              <div className="font-semibold text-[#FFF9ED]">Owner</div>
-              <div className="truncate text-[10px] text-[#D6C7AE]">owner@spicegarden.com</div>
+              <div className="font-semibold text-[#FAF4E8]">Owner</div>
+              <div className="truncate text-[10px] text-[#B6A88E]">owner@spicegarden.com</div>
             </button>
             <button
               type="button"
               onClick={() => quickFill('kitchen.purani@spicegarden.com', 'demo1234')}
-              className="rounded-lg border border-[#D9A441]/15 bg-[#28211A] px-2.5 py-2 text-left hover:border-[#D9A441]"
+              className="rounded-lg border border-[#D9A441]/15 bg-[#1A1510] px-2.5 py-2 text-left hover:border-[#D9A441]"
             >
-              <div className="font-semibold text-[#FFF9ED]">Kitchen KDS</div>
-              <div className="truncate text-[10px] text-[#D6C7AE]">kitchen.purani@...</div>
+              <div className="font-semibold text-[#FAF4E8]">Kitchen KDS</div>
+              <div className="truncate text-[10px] text-[#B6A88E]">kitchen.purani@...</div>
             </button>
             <button
               type="button"
               onClick={() => quickFill('ali@spicegarden.com', 'demo1234')}
-              className="rounded-lg border border-[#D9A441]/15 bg-[#28211A] px-2.5 py-2 text-left hover:border-[#D9A441]"
+              className="rounded-lg border border-[#D9A441]/15 bg-[#1A1510] px-2.5 py-2 text-left hover:border-[#D9A441]"
             >
-              <div className="font-semibold text-[#FFF9ED]">Waiter Ali</div>
-              <div className="truncate text-[10px] text-[#D6C7AE]">ali@spicegarden.com</div>
+              <div className="font-semibold text-[#FAF4E8]">Waiter Ali</div>
+              <div className="truncate text-[10px] text-[#B6A88E]">ali@spicegarden.com</div>
             </button>
             <button
               type="button"
               onClick={() => quickFill('admin@restrosutra.in', 'admin1234')}
-              className="rounded-lg border border-[#D9A441]/15 bg-[#28211A] px-2.5 py-2 text-left hover:border-[#D9A441]"
+              className="rounded-lg border border-[#D9A441]/15 bg-[#1A1510] px-2.5 py-2 text-left hover:border-[#D9A441]"
             >
-              <div className="font-semibold text-[#FFF9ED]">Super Admin</div>
-              <div className="truncate text-[10px] text-[#D6C7AE]">admin@restrosutra.in</div>
+              <div className="font-semibold text-[#FAF4E8]">Super Admin</div>
+              <div className="truncate text-[10px] text-[#B6A88E]">admin@restrosutra.in</div>
             </button>
           </div>
         </div>
 
-        <p className="mt-5 text-center text-xs text-[#D6C7AE]">
+        <p className="mt-5 text-center text-xs text-[#B6A88E]">
           <Link href="/" className="hover:text-[#F3C669]">
             ← Back to Home
           </Link>
