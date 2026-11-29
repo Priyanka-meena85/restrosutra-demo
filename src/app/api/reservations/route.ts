@@ -196,7 +196,7 @@ export async function POST(req: NextRequest) {
     await emitRealtimeEvent({
       type: 'reservation.created',
       branchId: branch.id,
-      payload: {
+      data: {
         id: reservation.id,
         customerName: reservation.customerName,
         partySize: reservation.partySize,

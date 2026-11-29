@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -99,7 +99,7 @@ export function CustomerMenuExperience({
       try {
         const saved = localStorage.getItem(`restoCart:${branchSlug}:${tableNum}`);
         if (saved) return JSON.parse(saved) as CartItem[];
-      } catch {}
+      } catch { }
     }
     return [];
   });
@@ -109,7 +109,7 @@ export function CustomerMenuExperience({
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(`restoCart:${activeSlug}:${tableNum}`, JSON.stringify(cart));
-      } catch {}
+      } catch { }
     }
   }, [cart, activeSlug, tableNum]);
   const [cartPulse, setCartPulse] = useState(false);
@@ -160,31 +160,24 @@ export function CustomerMenuExperience({
     };
   }, [activeSlug, tableNum]);
 
-  const lookupStamps = async (phone: string) => {
-    if (!phone || phone.length < 10) return;
-    setLoyaltyLoading(true);
-    try {
-      const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
-      const r = await fetch(url);
-      if (r.ok) {
-        const d = await r.json();
-        if (d.loyalty) setLoyalty(d.loyalty);
-      }
-    } finally {
-      setLoyaltyLoading(false);
-    }
-  };
-
   // Loyalty: load phone from localStorage, then fetch personal stamp count
   useEffect(() => {
-    if (!stampPhone || stampPhone.length < 10) return;
-    fetch(`/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(stampPhone)}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.loyalty) setLoyalty(d.loyalty);
-      })
-      .catch(() => {});
-  }, [stampPhone, activeSlug, tableNum]);
+    if (!stampPhone) return;
+    void lookupStamps(stampPhone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stampPhone]);
+
+  const lookupStamps = useCallback(async (phone: string) => {
+    if (!phone || phone.length < 10) return;
+    setLoyaltyLoading(true);
+    const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
+    const r = await fetch(url);
+    if (r.ok) {
+      const d = await r.json();
+      if (d.loyalty) setLoyalty(d.loyalty);
+    }
+    setLoyaltyLoading(false);
+  }, [activeSlug, tableNum]);
 
   const handleStampPhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -356,6 +349,12 @@ export function CustomerMenuExperience({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/reserve"
+              className="rounded-full border border-[#D4AF37]/40 bg-[#1E1914] px-3 py-2 text-[11px] font-semibold text-[#D4AF37] hover:border-[#D4AF37] hover:text-[#FFF9ED]"
+            >
+              Book Table
+            </Link>
             <Link
               href="/my-orders"
               className="rounded-full border border-[#D4AF37]/30 bg-[#1E1914] px-3 py-2 text-[11px] font-semibold text-[#D6C7AE] hover:border-[#D4AF37] hover:text-[#FFF9ED]"

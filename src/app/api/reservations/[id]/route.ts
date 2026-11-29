@@ -57,7 +57,7 @@ export async function PATCH(
     await emitRealtimeEvent({
       type: 'reservation.updated',
       branchId: existing.branchId,
-      payload: { id: updated.id, status: updated.status },
+      data: { id: updated.id, status: updated.status },
     });
 
     return NextResponse.json({ reservation: updated });

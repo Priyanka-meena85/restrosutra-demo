@@ -1,7 +1,23 @@
 'use client';
 
+import { useEffect } from 'react';
 import { SessionProvider } from 'next-auth/react';
+import { SplashScreen } from '@/components/SplashScreen';
+import { ToastProvider } from '@/components/ui/Toast';
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return <SessionProvider>{children}</SessionProvider>;
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
+  return (
+    <SessionProvider>
+      <ToastProvider>
+        <SplashScreen />
+        {children}
+      </ToastProvider>
+    </SessionProvider>
+  );
 }

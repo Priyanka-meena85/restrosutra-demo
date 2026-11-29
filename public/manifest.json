@@ -1,0 +1,25 @@
+{
+  "name": "RestoNexa — Complete Restaurant OS",
+  "short_name": "RestoNexa",
+  "description": "Ek QR Se Pura Restaurant Chalega. 0% Commission QR Ordering, Kitchen Display & Multi-Branch POS.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#14110E",
+  "theme_color": "#14110E",
+  "icons": [
+    {
+      "src": "/logo.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -97,13 +97,7 @@ const FAQS = [
  * 2. Secondary: Obsidian Black (#14110E / #1E1914)
  * 3. Accent Text/Surface: Warm Ivory Cream (#FFF9ED / #D6C7AE)
  */
-import SplashScreen from '@/components/SplashScreen';
-
 export default function HomePage() {
-  return (
-    <>
-      <SplashScreen />
-      {/* existing page content continues */}
 
   const [activeStep, setActiveStep] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -158,13 +152,20 @@ export default function HomePage() {
                   Paper chit band. Leakage band. Zomato ko 25% commission band.
                 </p>
 
-                <div className="mt-7">
+                <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
                     href="/menu/spice-garden"
-                    className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-[#D4AF37] px-7 py-3.5 text-sm font-bold text-[#14110E] shadow-[0_10px_30px_rgba(212,175,55,0.28)] transition hover:brightness-110"
+                    className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-[#D4AF37] px-7 py-3.5 text-sm font-bold text-[#14110E] shadow-[0_10px_30px_rgba(212,175,55,0.28)] transition hover:brightness-110 active:scale-[0.98]"
                   >
                     Live Demo Dekho
                     <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/reserve"
+                    className="inline-flex min-h-[52px] items-center gap-2 rounded-xl border border-[#D4AF37]/45 bg-[#1E1914] px-6 py-3.5 text-sm font-bold text-[#FFF9ED] transition hover:border-[#D4AF37] hover:bg-[#28211A] active:scale-[0.98]"
+                  >
+                    Book a Table
+                    <ArrowRight className="h-4 w-4 text-[#D4AF37]" />
                   </Link>
                 </div>
 
@@ -636,6 +637,8 @@ export default function HomePage() {
               </h3>
               <ul className="mt-3 space-y-2">
                 <li><Link href="/menu/spice-garden" className="hover:text-[#D4AF37]">Customer QR Menu</Link></li>
+                <li><Link href="/reserve" className="hover:text-[#D4AF37]">Book a Table &amp; Pre-Order</Link></li>
+                <li><Link href="/my-orders" className="hover:text-[#D4AF37]">My Order History</Link></li>
                 <li><Link href="/kitchen" className="hover:text-[#D4AF37]">Kitchen Display (KDS)</Link></li>
                 <li><Link href="/dashboard" className="hover:text-[#D4AF37]">Owner Dashboard</Link></li>
                 <li><Link href="/billing" className="hover:text-[#D4AF37]">Billing &amp; Z-Reports</Link></li>

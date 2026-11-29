@@ -1,15 +1,29 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4567';
 
+export const viewport: Viewport = {
+  themeColor: '#14110E',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: 'RestoNexa — Complete Restaurant OS',
   description: 'Ek QR Se Pura Restaurant Chalega, Ek Sutra Se Saari Branches. 0% Commission QR Ordering, Kitchen Display (KDS) & Multi-Branch POS.',
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'RestoNexa',
+  },
   icons: {
-    icon: '/logo.jpg',
+    icon: '/logo.webp',
     apple: '/logo.jpg',
   },
   openGraph: {
@@ -50,7 +64,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full bg-[#14110E] antialiased">
       <body className="min-h-full bg-[#14110E] text-[#FFF9ED] font-sans selection:bg-[#D4AF37]/30 selection:text-[#FFF9ED]">
         <Providers>{children}</Providers>
       </body>

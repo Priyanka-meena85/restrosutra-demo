@@ -7,7 +7,9 @@ export type RealtimeEventType =
   | 'waiter.called'
   | 'waiter.acknowledged'
   | 'payment.captured'
-  | 'stock.alert';
+  | 'stock.alert'
+  | 'reservation.created'
+  | 'reservation.updated';
 
 export interface RealtimePayload {
   type: RealtimeEventType;

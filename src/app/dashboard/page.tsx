@@ -17,7 +17,9 @@ import {
   ArrowRight,
   Wallet,
   Star,
+  CalendarClock,
 } from 'lucide-react';
+import { useToast } from '@/components/ui/Toast';
 
 interface DashboardData {
   restaurant: { id: string; name: string; razorpayMode: string } | null;
@@ -80,7 +82,9 @@ interface DashboardData {
 
 export default function DashboardPage() {
   const { status } = useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
+  const { showToast } = useToast();
   const [data, setData] = useState<DashboardData | null>(null);
+  const [reservationCount, setReservationCount] = useState(0);
   const [expTitle, setExpTitle] = useState('');
   const [expCategory, setExpCategory] = useState<'INVENTORY' | 'UTILITIES' | 'SALARY' | 'OTHER'>('INVENTORY');
   const [expAmount, setExpAmount] = useState('');
@@ -98,6 +102,18 @@ export default function DashboardPage() {
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) setData(d); })
         .catch(() => {});
+      const rQs = branchId ? `?branchId=${encodeURIComponent(branchId)}` : '';
+      fetch(`/api/reservations${rQs}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && Array.isArray(d.reservations)) {
+            const active = d.reservations.filter(
+              (r: { status: string }) => r.status !== 'CANCELLED' && r.status !== 'COMPLETED'
+            );
+            setReservationCount(active.length);
+          }
+        })
+        .catch(() => {});
     },
     [expRange, selectedBranchId]
   );
@@ -112,7 +128,10 @@ export default function DashboardPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ feedbackResolved: true }),
     });
-    if (res.ok) loadDashboard(expRange, selectedBranchId);
+    if (res.ok) {
+      showToast('Feedback marked resolved');
+      loadDashboard(expRange, selectedBranchId);
+    }
   };
 
   const handleAddExpense = async (e: React.FormEvent) => {
@@ -140,6 +159,7 @@ export default function DashboardPage() {
       setExpAmount('');
       setExpVendor('');
       setExpPaid(true);
+      showToast('Expense added');
       await loadDashboard();
     }
   };
@@ -151,6 +171,7 @@ export default function DashboardPage() {
       body: JSON.stringify({ id, isPaid: !currentPaid }),
     });
     if (res.ok) {
+      showToast(currentPaid ? 'Marked unpaid' : 'Expense marked paid');
       await loadDashboard();
     }
   };
@@ -200,8 +221,25 @@ export default function DashboardPage() {
         </div>
 
         {!data && (
-          <div className="mt-10 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-8 text-center text-sm text-[#D6C7AE]">
-            {status === 'unauthenticated' ? 'Redirecting to login...' : 'Loading Owner Dashboard...'}
+          <div className="mt-6 space-y-6">
+            {status === 'unauthenticated' ? (
+              <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-8 text-center text-sm text-[#D6C7AE]">
+                Redirecting to login...
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-32 animate-pulse rounded-2xl border border-[#D4AF37]/15 bg-[#1E1914] p-5"
+                  >
+                    <div className="h-3 w-24 rounded bg-[#28211A]" />
+                    <div className="mt-4 h-7 w-32 rounded bg-[#28211A]" />
+                    <div className="mt-3 h-3 w-40 rounded bg-[#28211A]" />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -261,8 +299,16 @@ export default function DashboardPage() {
                 <div className="font-display mt-2 text-lg font-bold text-[#FFF9ED]">
                   Taste {data.summary.feedback?.tasteAvg ?? 4.8}★ | Service {data.summary.feedback?.serviceAvg ?? 4.4}★
                 </div>
-                <div className="mt-1 text-xs text-[#D6C7AE]">
-                  {data.summary.unbilledCount} Unbilled • {data.summary.lowStockCount} Low Stock
+                <div className="mt-1 flex items-center justify-between text-xs text-[#D6C7AE]">
+                  <span>
+                    {data.summary.unbilledCount} Unbilled • {data.summary.lowStockCount} Low Stock
+                  </span>
+                  <Link
+                    href="/waiter"
+                    className="inline-flex items-center gap-1 font-bold text-[#D4AF37] hover:underline"
+                  >
+                    <CalendarClock className="h-3 w-3" /> {reservationCount} Bookings
+                  </Link>
                 </div>
               </TiltMenuCard>
             </div>

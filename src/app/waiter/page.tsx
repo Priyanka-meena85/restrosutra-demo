@@ -4,7 +4,16 @@ import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { useBranchRealtime } from '@/components/realtime/useBranchRealtime';
-import { BellRing, Check, Receipt, IndianRupee } from 'lucide-react';
+import { useToast } from '@/components/ui/Toast';
+import {
+  BellRing,
+  Check,
+  Receipt,
+  IndianRupee,
+  CalendarClock,
+  Users,
+  X,
+} from 'lucide-react';
 
 interface WaiterCall {
   id: string;
@@ -23,13 +32,36 @@ interface WaiterOrder {
   billGenerated: boolean;
 }
 
+interface PreOrderItem {
+  menuItemId: string;
+  name: string;
+  quantity: number;
+  price: number;
+}
+
+interface ReservationRecord {
+  id: string;
+  customerName: string;
+  customerPhone: string;
+  partySize: number;
+  reservedFor: string;
+  tableNumber: number | null;
+  preOrderNotes: string | null;
+  preOrderItems: PreOrderItem[] | null;
+  status: string;
+  branch?: { id: string; name: string; slug: string };
+}
+
 export default function WaiterPage() {
   const { session } = useAuthGuard(['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
+  const { showToast } = useToast();
   const [calls, setCalls] = useState<WaiterCall[]>([]);
   const [orders, setOrders] = useState<WaiterOrder[]>([]);
-  const [reservations, setReservations] = useState<any[]>([]);
+  const [reservations, setReservations] = useState<ReservationRecord[]>([]);
   const [transferOrderId, setTransferOrderId] = useState<string | null>(null);
   const [targetTable, setTargetTable] = useState<string>('');
+  const [seatResId, setSeatResId] = useState<string | null>(null);
+  const [seatTableNum, setSeatTableNum] = useState<string>('');
 
   const reloadData = useCallback(async () => {
     const [cRes, oRes, rRes] = await Promise.all([
@@ -78,51 +110,6 @@ export default function WaiterPage() {
       reloadData();
     }
   });
-  const { session } = useAuthGuard(['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
-  const [calls, setCalls] = useState<WaiterCall[]>([]);
-  const [orders, setOrders] = useState<WaiterOrder[]>([]);
-  const [transferOrderId, setTransferOrderId] = useState<string | null>(null);
-  const [targetTable, setTargetTable] = useState<string>('');
-
-  const reloadData = useCallback(async () => {
-    const [cRes, oRes] = await Promise.all([
-      fetch('/api/waiter-call'),
-      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY'),
-    ]);
-    if (cRes.ok) {
-      const cData = await cRes.json();
-      setCalls(cData.calls || []);
-    }
-    if (oRes.ok) {
-      const oData = await oRes.json();
-      setOrders(oData.orders || []);
-    }
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      fetch('/api/waiter-call').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY').then((r) => (r.ok ? r.json() : null)),
-    ]).then(([cData, oData]) => {
-      if (!active) return;
-      if (cData) setCalls(cData.calls || []);
-      if (oData) setOrders(oData.orders || []);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useBranchRealtime(session?.user?.branchId, (eventType) => {
-    if (
-      eventType.startsWith('waiter.') ||
-      eventType.startsWith('order.') ||
-      eventType === 'poll.sync'
-    ) {
-      reloadData();
-    }
-  });
 
   const acknowledgeCall = async (callId: string) => {
     await fetch('/api/waiter-call', {
@@ -130,6 +117,7 @@ export default function WaiterPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ callId }),
     });
+    showToast('Waiter call acknowledged');
     reloadData();
   };
 
@@ -139,6 +127,7 @@ export default function WaiterPage() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ generateBill: true }),
     });
+    showToast('Bill generated');
     reloadData();
   };
 
@@ -152,6 +141,7 @@ export default function WaiterPage() {
         action: 'CONFIRM',
       }),
     });
+    showToast(`Order #${order.orderNumber} settled in Cash`);
     reloadData();
   };
 
@@ -166,9 +156,37 @@ export default function WaiterPage() {
     if (res.ok) {
       setTransferOrderId(null);
       setTargetTable('');
+      showToast(`Moved to Table #${num}`);
       reloadData();
     }
   };
+
+  const updateReservation = async (
+    id: string,
+    status: 'CONFIRMED' | 'SEATED' | 'CANCELLED',
+    tableNumber?: number
+  ) => {
+    const res = await fetch(`/api/reservations/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status,
+        ...(tableNumber ? { tableNumber } : {}),
+      }),
+    });
+    if (res.ok) {
+      setSeatResId(null);
+      setSeatTableNum('');
+      showToast(`Reservation marked ${status.toLowerCase()}`);
+      reloadData();
+    } else {
+      showToast('Failed to update reservation', 'error');
+    }
+  };
+
+  const activeReservations = reservations.filter(
+    (r) => r.status !== 'CANCELLED' && r.status !== 'COMPLETED'
+  );
 
   return (
     <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
@@ -178,7 +196,9 @@ export default function WaiterPage() {
         <h1 className="font-display text-2xl font-bold gold-gradient-text">
           Welcome, {session?.user?.name || 'Waiter'}
         </h1>
-        <p className="text-xs text-[#D6C7AE]">Live table alerts &amp; table-side billing</p>
+        <p className="text-xs text-[#D6C7AE]">
+          Live table alerts, table-side billing &amp; reservations
+        </p>
 
         {/* Waiter Bulayein Alerts */}
         <section className="mt-6">
@@ -202,6 +222,7 @@ export default function WaiterPage() {
                     <div className="text-xs text-[#FFF9ED]/80">Customer tapped Waiter Bulayein</div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => acknowledgeCall(c.id)}
                     className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F3C669] to-[#D9A441] px-4 py-2.5 text-xs font-bold text-[#14110E]"
                   >
@@ -214,31 +235,6 @@ export default function WaiterPage() {
         </section>
 
         {/* Active Table Orders */}
-        {/* Reservations Section */}
-        <section className=\"mt-8\">
-          <h2 className=\"text-sm font-bold uppercase tracking-wider text-[#D6C7AE]\">
-            Upcoming Reservations ({reservations.length})
-          </h2>
-          <div className=\"mt-3 grid gap-3 sm:grid-cols-2\">
-            {reservations.map((r) => (
-              <div
-                key={r.id}
-                className=\"flex flex-col justify-between rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-4\"
-              >
-                <div className=\"mb-2\">
-                  <div className=\"font-display text-xl font-bold\">{r.customerName}</div>
-                  <div className=\"text-xs text-[#FFF9ED]/80\">Phone: {r.customerPhone}</div>
-                </div>
-                <div className=\"text-xs\">
-                  Party of {r.partySize} • {new Date(r.reservedFor).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
-                </div>
-                {r.tableNumber && (
-                  <div className=\"mt-1 text-xs text-[#D6C7AE]\">Table #{r.tableNumber}</div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
         <section className="mt-8">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#D6C7AE]">
             Active Orders ({orders.length})
@@ -247,7 +243,7 @@ export default function WaiterPage() {
             {orders.map((o) => (
               <div
                 key={o.id}
-                className="flex items-center justify-between rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-4"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-4"
               >
                 <div>
                   <div className="text-xs font-bold text-[#F3C669]">
@@ -270,12 +266,14 @@ export default function WaiterPage() {
                         className="w-14 rounded-lg border border-[#D4AF37]/40 bg-[#14110E] px-2 py-1.5 text-xs outline-none"
                       />
                       <button
+                        type="button"
                         onClick={() => transferTable(o.id)}
                         className="rounded-lg bg-[#D4AF37] px-2.5 py-1.5 text-xs font-bold text-[#14110E]"
                       >
                         Move
                       </button>
                       <button
+                        type="button"
                         onClick={() => setTransferOrderId(null)}
                         className="rounded-lg border border-[#D4AF37]/20 px-2 py-1.5 text-xs text-[#D6C7AE]"
                       >
@@ -284,6 +282,7 @@ export default function WaiterPage() {
                     </div>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => {
                         setTransferOrderId(o.id);
                         setTargetTable(String((o.tableNumber || 1) + 1));
@@ -295,6 +294,7 @@ export default function WaiterPage() {
                   )}
                   {!o.billGenerated && (
                     <button
+                      type="button"
                       onClick={() => generateBill(o.id)}
                       className="flex items-center gap-1 rounded-xl border border-[#D9A441]/25 bg-[#28211A] px-3 py-2 text-xs font-bold hover:border-[#D9A441]"
                     >
@@ -302,6 +302,7 @@ export default function WaiterPage() {
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={() => settleCash(o)}
                     className="flex items-center gap-1 rounded-xl bg-[#28211A] px-3 py-2 text-xs font-bold text-[#FFF9ED]"
                   >
@@ -311,6 +312,136 @@ export default function WaiterPage() {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* Upcoming Reservations */}
+        <section className="mt-8">
+          <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
+            <CalendarClock className="h-4 w-4" />
+            Upcoming Reservations ({activeReservations.length})
+          </h2>
+          {activeReservations.length === 0 ? (
+            <div className="mt-3 rounded-2xl border border-[#D4AF37]/15 bg-[#1E1914] p-5 text-sm text-[#D6C7AE]">
+              No active table reservations right now.
+            </div>
+          ) : (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {activeReservations.map((r) => (
+                <div
+                  key={r.id}
+                  className="flex flex-col justify-between gap-3 rounded-2xl border border-[#D4AF37]/25 bg-[#1E1914] p-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-display text-lg font-bold text-[#FFF9ED]">
+                        {r.customerName}
+                      </div>
+                      <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">
+                        {r.status}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#D6C7AE]">
+                      <span className="flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5 text-[#D4AF37]" />
+                        {r.partySize} guests
+                      </span>
+                      <span>
+                        {new Date(r.reservedFor).toLocaleString([], {
+                          dateStyle: 'short',
+                          timeStyle: 'short',
+                        })}
+                      </span>
+                      {r.tableNumber && (
+                        <span className="font-semibold text-[#D4AF37]">
+                          Table #{r.tableNumber}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 text-xs text-[#D6C7AE]/80">
+                      Phone: {r.customerPhone}
+                    </div>
+                    {Array.isArray(r.preOrderItems) && r.preOrderItems.length > 0 && (
+                      <div className="mt-2 rounded-xl border border-[#D4AF37]/15 bg-[#14110E] p-2.5 text-[11px] text-[#D6C7AE]">
+                        <span className="font-bold text-[#D4AF37]">Pre-order: </span>
+                        {r.preOrderItems.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                      </div>
+                    )}
+                    {r.preOrderNotes && (
+                      <div className="mt-1.5 text-[11px] italic text-[#D6C7AE]">
+                        &ldquo;{r.preOrderNotes}&rdquo;
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[#D4AF37]/15 pt-3">
+                    {r.status === 'PENDING' && (
+                      <button
+                        type="button"
+                        onClick={() => updateReservation(r.id, 'CONFIRMED')}
+                        className="flex items-center gap-1 rounded-xl border border-[#D4AF37]/40 bg-[#28211A] px-3 py-1.5 text-xs font-bold text-[#FFF9ED] hover:border-[#D4AF37]"
+                      >
+                        <Check className="h-3.5 w-3.5 text-[#D4AF37]" /> Confirm
+                      </button>
+                    )}
+
+                    {r.status !== 'SEATED' &&
+                      (seatResId === r.id ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            min="1"
+                            max="200"
+                            value={seatTableNum}
+                            onChange={(e) => setSeatTableNum(e.target.value)}
+                            placeholder="T#"
+                            className="w-14 rounded-lg border border-[#D4AF37]/40 bg-[#14110E] px-2 py-1 text-xs outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateReservation(
+                                r.id,
+                                'SEATED',
+                                parseInt(seatTableNum, 10) || r.tableNumber || undefined
+                              )
+                            }
+                            className="rounded-lg bg-[#D4AF37] px-2.5 py-1 text-xs font-bold text-[#14110E]"
+                          >
+                            Seat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSeatResId(null)}
+                            className="rounded-lg border border-[#D4AF37]/20 px-2 py-1 text-xs text-[#D6C7AE]"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSeatResId(r.id);
+                            setSeatTableNum(r.tableNumber ? String(r.tableNumber) : '1');
+                          }}
+                          className="rounded-xl bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-[#14110E]"
+                        >
+                          Seat Guests
+                        </button>
+                      ))}
+
+                    <button
+                      type="button"
+                      onClick={() => updateReservation(r.id, 'CANCELLED')}
+                      className="ml-auto flex items-center gap-1 rounded-xl border border-[#D4AF37]/15 bg-[#14110E] px-2.5 py-1.5 text-xs font-semibold text-[#D6C7AE] hover:border-[#D4AF37]/50"
+                    >
+                      <X className="h-3.5 w-3.5" /> Cancel
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
     </div>
