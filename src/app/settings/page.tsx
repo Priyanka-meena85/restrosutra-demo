@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
-import { Settings, QrCode, MapPin, Save, Plus, Users } from 'lucide-react';
+import { Settings, QrCode, MapPin, Save, Plus, Users, Download, ExternalLink, RefreshCw } from 'lucide-react';
 
 interface BranchSettings {
   id: string;
@@ -144,6 +144,18 @@ export default function SettingsPage() {
     }
   };
 
+  const refreshQrs = async (b: BranchSettings) => {
+    const res = await fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ branchId: b.id, regenerateQrs: true }),
+    });
+    if (res.ok) {
+      showToast(`All Table QRs refreshed for ${b.name}!`);
+      reload();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Restaurant Settings" />
@@ -250,17 +262,25 @@ export default function SettingsPage() {
             </div>
 
             <div className="border-t border-[#D4AF37]/15 pt-4">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="flex items-center gap-2 text-sm font-bold">
                   <QrCode className="h-4 w-4 text-[#D4AF37]" />
                   Scannable Table QRs ({b.tables.length})
                 </h3>
-                <button
-                  onClick={() => addTableQr(b)}
-                  className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#28211A] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add Table + QR
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => refreshQrs(b)}
+                    className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#14110E] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 text-[#D4AF37]" /> Refresh QRs
+                  </button>
+                  <button
+                    onClick={() => addTableQr(b)}
+                    className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#28211A] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Table + QR
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                 {b.tables.map((t) => (
@@ -274,6 +294,25 @@ export default function SettingsPage() {
                     )}
                     <div className="mt-1 text-xs font-bold">Table #{t.tableNumber}</div>
                     <div className="text-[10px] text-neutral-600">{t.qrCode?.scans || 0} scans</div>
+                    {t.qrCode?.qrDataUrl && (
+                      <div className="mt-2 flex items-center gap-1.5">
+                        <a
+                          href={t.qrCode.qrDataUrl}
+                          download={`${b.slug}-table-${t.tableNumber}-qr.png`}
+                          className="inline-flex items-center gap-1 rounded-md bg-[#14110E] px-2 py-1 text-[10px] font-semibold text-[#FFF9ED] hover:opacity-90"
+                        >
+                          <Download className="h-3 w-3 text-[#D4AF37]" /> PNG
+                        </a>
+                        <a
+                          href={t.qrCode.targetUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#14110E]/20 px-2 py-1 text-[10px] font-semibold text-[#14110E] hover:bg-[#14110E]/10"
+                        >
+                          <ExternalLink className="h-3 w-3" /> Open
+                        </a>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

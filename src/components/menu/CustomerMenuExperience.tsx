@@ -100,7 +100,14 @@ export function CustomerMenuExperience({
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/menu/${activeSlug}?table=${tableNum}`)
+    const tokenParam =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('token')
+        : null;
+    const menuUrl = tokenParam
+      ? `/api/menu/${activeSlug}?table=${tableNum}&token=${encodeURIComponent(tokenParam)}`
+      : `/api/menu/${activeSlug}?table=${tableNum}`;
+    fetch(menuUrl)
       .then(async (r) => {
         const data = await r.json();
         if (!active) return;

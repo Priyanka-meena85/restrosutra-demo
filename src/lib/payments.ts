@@ -28,12 +28,12 @@ export async function generateUpiQrDataUrl(params: {
     params.payeeName
   )}&am=${params.amount.toFixed(2)}&cu=INR&tr=${encodeURIComponent(
     params.transactionRef
-  )}&tn=${encodeURIComponent(params.note || 'RestroSutra Order Payment')}`;
+  )}&tn=${encodeURIComponent(params.note || 'RestoNexa Order Payment')}`;
 
   const qrDataUrl = await QRCode.toDataURL(upiUri, {
     width: 280,
     margin: 2,
-    color: { dark: '#14110F', light: '#FFFDF7' },
+    color: { dark: '#14110E', light: '#FFF9ED' },
   });
 
   return { upiUri, qrDataUrl };

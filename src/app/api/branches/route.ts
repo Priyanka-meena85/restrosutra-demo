@@ -6,6 +6,7 @@ import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { logAudit } from '@/lib/audit';
 import { sanitizeText } from '@/lib/security';
+import { getPublicOrigin } from '@/lib/url';
 import { UserRole } from '@prisma/client';
 
 const createBranchSchema = z.object({
@@ -67,7 +68,7 @@ export async function POST(req: NextRequest) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
     const slug = `${slugBase}-${Math.floor(100 + Math.random() * 900)}`;
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const appUrl = getPublicOrigin(req);
 
     const newBranch = await prisma.branch.create({
       data: {
@@ -119,7 +120,12 @@ export async function POST(req: NextRequest) {
       });
       const token = crypto.createHash('sha256').update(`${newBranch.id}-${num}-restrosutra`).digest('hex').slice(0, 16);
       const targetUrl = `${appUrl}/menu/${newBranch.slug}/${num}?token=${token}`;
-      const qrDataUrl = await QRCode.toDataURL(targetUrl, { width: 320, margin: 2 });
+      const qrDataUrl = await QRCode.toDataURL(targetUrl, {
+        width: 320,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#14110E', light: '#FFF9ED' },
+      });
       await prisma.qrCode.create({
         data: { branchId: newBranch.id, tableId: table.id, token, targetUrl, qrDataUrl },
       });
