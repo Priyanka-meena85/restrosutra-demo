@@ -142,9 +142,10 @@ model Branch {
   address      String
   city         String   @default("Bengaluru")
   phone        String?
-  gstNumber    String?
-  upiId        String?
-  latitude     Float    @default(12.9716)
+  gstNumber       String?
+  upiId           String?
+  googleReviewUrl String?
+  latitude        Float    @default(12.9716)
   longitude    Float    @default(77.5946)
   geoRadiusM   Int      @default(100)
   cashDrawer   Float    @default(0)
@@ -162,6 +163,7 @@ model Branch {
   stockItems    StockItem[]
   menuOverrides BranchMenuOverride[]
   waiterCalls   WaiterCall[]
+  expenses      Expense[]
   auditLogs     AuditLog[]
 
   @@index([restaurantId])
@@ -299,6 +301,7 @@ model Order {
   billNumber      String?
   tasteRating     Int?
   serviceRating   Int?
+  feedbackComment String?
   idempotencyKey  String?     @unique
   acceptedAt      DateTime?
   preparingAt     DateTime?
@@ -504,4 +507,21 @@ model Subscription {
   restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
   @@map("subscriptions")
+}
+
+model Expense {
+  id         String   @id @default(cuid())
+  branchId   String
+  title      String
+  category   String   @default("INVENTORY")
+  amount     Float
+  vendorName String?
+  isPaid     Boolean  @default(true)
+  dueAmount  Float    @default(0)
+  createdAt  DateTime @default(now())
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, createdAt])
+  @@map("expenses")
 }

@@ -31,11 +31,14 @@ export async function GET(
       totalAmount: true,
       billGenerated: true,
       billNumber: true,
+      tasteRating: true,
+      serviceRating: true,
+      feedbackComment: true,
       createdAt: true,
       items: {
         select: { id: true, name: true, quantity: true, totalPrice: true },
       },
-      branch: { select: { id: true, name: true, slug: true } },
+      branch: { select: { id: true, name: true, slug: true, googleReviewUrl: true } },
     },
   });
 

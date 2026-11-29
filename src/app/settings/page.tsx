@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
-import { Settings, QrCode, MapPin, Save, Plus, Users, Download, ExternalLink, RefreshCw } from 'lucide-react';
+import { Settings, QrCode, MapPin, Save, Plus, Users, Download, ExternalLink, RefreshCw, Printer } from 'lucide-react';
 
 interface BranchSettings {
   id: string;
@@ -40,6 +40,7 @@ export default function SettingsPage() {
   const [staffRole, setStaffRole] = useState<'WAITER' | 'KITCHEN_STAFF' | 'BRANCH_MANAGER'>('WAITER');
   const [staffBranchId, setStaffBranchId] = useState('');
   const [toast, setToast] = useState('');
+  const [restaurantName, setRestaurantName] = useState('Spice Garden');
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -47,7 +48,11 @@ export default function SettingsPage() {
   };
 
   const reload = useCallback(async () => {
-    const [res, sRes] = await Promise.all([fetch('/api/settings'), fetch('/api/staff')]);
+    const [res, sRes, dRes] = await Promise.all([
+      fetch('/api/settings'),
+      fetch('/api/staff'),
+      fetch('/api/owner/dashboard'),
+    ]);
     if (res.ok) {
       const d = await res.json();
       setBranches(d.branches || []);
@@ -56,6 +61,10 @@ export default function SettingsPage() {
     if (sRes.ok) {
       const s = await sRes.json();
       setStaffList(s.staff || []);
+    }
+    if (dRes.ok) {
+      const d2 = await dRes.json();
+      if (d2?.restaurant?.name) setRestaurantName(d2.restaurant.name);
     }
   }, []);
 
@@ -154,6 +163,20 @@ export default function SettingsPage() {
       showToast(`All Table QRs refreshed for ${b.name}!`);
       reload();
     }
+  };
+
+  const printTents = (b: BranchSettings) => {
+    import('@/lib/print').then(({ printTableTents }) => {
+      printTableTents({
+        restaurantName: restaurantName,
+        branchName: b.name,
+        loyaltyTagline: '★ Earn 5 Stamps = FREE Signature Biryani ★',
+        tables: b.tables.map((t) => ({
+          tableNumber: t.tableNumber,
+          qrDataUrl: t.qrCode?.qrDataUrl || null,
+        })),
+      });
+    });
   };
 
   return (
@@ -268,6 +291,12 @@ export default function SettingsPage() {
                   Scannable Table QRs ({b.tables.length})
                 </h3>
                 <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => printTents(b)}
+                    className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#14110E] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"
+                  >
+                    <Printer className="h-3.5 w-3.5 text-[#D4AF37]" /> Print Table Tents
+                  </button>
                   <button
                     onClick={() => refreshQrs(b)}
                     className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 bg-[#14110E] px-3 py-1.5 text-xs font-semibold hover:border-[#D4AF37]"

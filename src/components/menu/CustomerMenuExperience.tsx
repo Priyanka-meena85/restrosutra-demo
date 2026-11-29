@@ -15,6 +15,7 @@ import {
   Sparkles,
   Leaf,
   Flame,
+  Phone,
 } from 'lucide-react';
 import { SteamOverlay, TiltMenuCard } from '@/components/ui/LuxuryEffects';
 
@@ -79,6 +80,15 @@ export function CustomerMenuExperience({
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
+  const [stampPhone, setStampPhone] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('restoLoyaltyPhone') || '';
+    }
+    return '';
+  });
+  const [stampPhoneInput, setStampPhoneInput] = useState('');
+  const [loyaltyLoading, setLoyaltyLoading] = useState(false);
+
   const [modalItem, setModalItem] = useState<MenuItem | null>(null);
   const [modalQty, setModalQty] = useState(1);
   const [modalCustIds, setModalCustIds] = useState<string[]>([]);
@@ -97,6 +107,22 @@ export function CustomerMenuExperience({
   const [orderError, setOrderError] = useState('');
   const [placing, setPlacing] = useState(false);
   const [waiterToast, setWaiterToast] = useState('');
+
+  // Define lookupStamps BEFORE any useEffect that uses it
+  const lookupStamps = async (phone: string) => {
+    if (!phone || phone.length < 10) return;
+    setLoyaltyLoading(true);
+    try {
+      const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
+      const r = await fetch(url);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.loyalty) setLoyalty(d.loyalty);
+      }
+    } finally {
+      setLoyaltyLoading(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -131,7 +157,27 @@ export function CustomerMenuExperience({
     return () => {
       active = false;
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSlug, tableNum]);
+
+  // If phone was saved from previous visit, look up their personal stamps
+  useEffect(() => {
+    if (!stampPhone || stampPhone.length < 10) return;
+    fetch(`/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(stampPhone)}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((d) => { if (d?.loyalty) setLoyalty(d.loyalty); })
+      .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleStampPhoneSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const ph = stampPhoneInput.trim();
+    if (!ph) return;
+    if (typeof window !== 'undefined') localStorage.setItem('restoLoyaltyPhone', ph);
+    setStampPhone(ph);
+    await lookupStamps(ph);
+  };
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return;
@@ -361,6 +407,38 @@ export function CustomerMenuExperience({
                 );
               })}
             </div>
+            {/* Phone lookup for personal stamps */}
+            {!stampPhone ? (
+              <form onSubmit={handleStampPhoneSubmit} className="mt-3 flex gap-2">
+                <div className="flex flex-1 items-center rounded-xl border border-[#D4AF37]/30 bg-[#14110E] px-3 py-2 gap-2">
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
+                  <input
+                    type="tel"
+                    value={stampPhoneInput}
+                    onChange={(e) => setStampPhoneInput(e.target.value)}
+                    placeholder="Check My Stamps (phone)"
+                    className="w-full bg-transparent text-xs text-[#FFF9ED] outline-none placeholder:text-[#D6C7AE]/60"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loyaltyLoading}
+                  className="rounded-xl bg-[#D4AF37] px-3 py-2 text-xs font-bold text-[#14110E]"
+                >
+                  {loyaltyLoading ? '...' : 'Go'}
+                </button>
+              </form>
+            ) : (
+              <p className="mt-2 text-[10px] text-[#D6C7AE]">
+                Stamps for {stampPhone} •{' '}
+                <button
+                  onClick={() => { setStampPhone(''); setStampPhoneInput(''); }}
+                  className="text-[#D4AF37] underline"
+                >
+                  Change
+                </button>
+              </p>
+            )}
           </div>
         )}
 

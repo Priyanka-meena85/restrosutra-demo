@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma, dbErrorResponse } from '@/lib/prisma';
-import { checkRateLimit, verifySameOrigin } from '@/lib/security';
+import { checkRateLimit, sanitizeText, verifySameOrigin } from '@/lib/security';
 
 const feedbackSchema = z.object({
   tasteRating: z.number().int().min(1).max(5),
   serviceRating: z.number().int().min(1).max(5),
+  comment: z.string().max(400).optional(),
 });
 
 export async function POST(
@@ -34,12 +35,14 @@ export async function POST(
       data: {
         tasteRating: parsed.data.tasteRating,
         serviceRating: parsed.data.serviceRating,
+        ...(parsed.data.comment ? { feedbackComment: sanitizeText(parsed.data.comment) } : {}),
       },
       select: {
         id: true,
         orderNumber: true,
         tasteRating: true,
         serviceRating: true,
+        feedbackComment: true,
       },
     });
 

@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
       ? [selectedBranchId]
       : branches.map((b) => b.id);
 
-  const [orders, payments, restaurant] = await Promise.all([
+  const [orders, payments, restaurant, expenses] = await Promise.all([
     prisma.order.findMany({
       where: { branchId: { in: targetBranchIds } },
       include: { items: true, payments: true, branch: { select: { name: true } }, waiter: true },
@@ -54,6 +54,11 @@ export async function GET(req: NextRequest) {
     restaurantId
       ? prisma.restaurant.findUnique({ where: { id: restaurantId } })
       : Promise.resolve(null),
+    prisma.expense.findMany({
+      where: { branchId: { in: targetBranchIds } },
+      orderBy: { createdAt: 'desc' },
+      take: 25,
+    }),
   ]);
 
   const totalSale = payments.reduce((sum, p) => sum + p.amount, 0);
@@ -136,6 +141,21 @@ export async function GET(req: NextRequest) {
       ? Math.round((ratedOrders.reduce((s, o) => s + (o.serviceRating || 0), 0) / ratedOrders.length) * 10) / 10
       : 4.4;
 
+  const totalExpense = expenses.reduce((s, e) => s + e.amount, 0);
+  const totalDue = expenses.filter((e) => !e.isPaid).reduce((s, e) => s + (e.dueAmount || e.amount), 0);
+  const netProfit = totalSale - totalExpense;
+
+  const recentFeedback = ratedOrders.slice(0, 8).map((o) => ({
+    id: o.id,
+    orderNumber: o.orderNumber,
+    tableNumber: o.tableNumber,
+    tasteRating: o.tasteRating!,
+    serviceRating: o.serviceRating!,
+    feedbackComment: o.feedbackComment,
+    waiterName: o.waiter?.name || null,
+    createdAt: o.createdAt,
+  }));
+
   return NextResponse.json({
     restaurant,
     branches,
@@ -144,6 +164,9 @@ export async function GET(req: NextRequest) {
       cashSale,
       upiSale,
       cardSale,
+      totalExpense,
+      totalDue,
+      netProfit,
       topDishes,
       fastestStaff,
       unbilledCount: unbilledOrders.length,
@@ -154,6 +177,8 @@ export async function GET(req: NextRequest) {
         totalRatings: ratedOrders.length,
       },
     },
+    expenses: expenses.slice(0, 12),
+    recentFeedback,
     unbilledOrders,
     lowStockAlerts,
     orders: orders.slice(0, 30),

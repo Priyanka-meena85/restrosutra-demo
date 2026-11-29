@@ -15,7 +15,9 @@ interface OrderDetail {
   totalAmount: number;
   orderType: string;
   tableNumber: number | null;
-  branch?: { name: string; slug: string };
+  tasteRating?: number | null;
+  serviceRating?: number | null;
+  branch?: { name: string; slug: string; googleReviewUrl?: string | null };
   items: Array<{ id: string; name: string; quantity: number; totalPrice: number }>;
 }
 
@@ -31,9 +33,11 @@ export default function TrackOrderPage({
   const [splitPeople, setSplitPeople] = useState(2);
   const [splitMethod, setSplitMethod] = useState<'UPI' | 'CASH' | 'CARD'>('UPI');
   const [upiQr, setUpiQr] = useState<string | null>(null);
+  const [upiUri, setUpiUri] = useState<string | null>(null);
   const [paymentDone, setPaymentDone] = useState(false);
   const [tasteRating, setTasteRating] = useState(5);
   const [serviceRating, setServiceRating] = useState(5);
+  const [feedbackComment, setFeedbackComment] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
 
   const submitFeedback = async () => {
@@ -41,7 +45,11 @@ export default function TrackOrderPage({
     const res = await fetch(`/api/orders/${order.id}/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tasteRating, serviceRating }),
+      body: JSON.stringify({
+        tasteRating,
+        serviceRating,
+        comment: feedbackComment.trim() || undefined,
+      }),
     });
     if (res.ok) setFeedbackSent(true);
   };
@@ -102,6 +110,7 @@ export default function TrackOrderPage({
       }),
     });
     const data = await res.json();
+    if (data.upiUri) setUpiUri(data.upiUri);
     if (data.qrDataUrl) setUpiQr(data.qrDataUrl);
     else if (data.success) setPaymentDone(true);
   };
@@ -121,6 +130,7 @@ export default function TrackOrderPage({
     if (res.ok) {
       setPaymentDone(true);
       setUpiQr(null);
+      setUpiUri(null);
     }
   };
 
@@ -237,7 +247,15 @@ export default function TrackOrderPage({
                   Pay Rs {(order.totalAmount / splitPeople).toFixed(2)} / person via {splitMethod}
                 </button>
                 {upiQr && (
-                  <div className="flex flex-col items-center gap-2 rounded-xl bg-[#FFF8E7] p-4 text-[#0A0A0A]">
+                  <div className="flex flex-col items-center gap-2.5 rounded-xl bg-[#FFF8E7] p-4 text-[#0A0A0A]">
+                    {upiUri && (
+                      <a
+                        href={upiUri}
+                        className="w-full rounded-lg bg-[#14110E] py-2.5 text-center text-xs font-bold text-[#D4AF37]"
+                      >
+                        Pay via UPI App (GPay / PhonePe)
+                      </a>
+                    )}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={upiQr} alt="UPI QR" className="h-44 w-44" />
                     <button
@@ -251,15 +269,49 @@ export default function TrackOrderPage({
               </div>
             )}
 
-            {/* 1-Tap Feedback (Taste + Service) */}
-            <div className="mt-5 rounded-2xl border border-[#D4AF37]/25 bg-[#14110E] p-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
-                1-Tap Feedback
+            {/* 1-Tap Feedback (Taste + Service) + Smart Review Routing */}
+            <div
+              className={`mt-5 rounded-2xl border p-4 ${
+                order.status === 'COMPLETED' || paymentDone
+                  ? 'border-[#D4AF37] bg-[#1E1914]'
+                  : 'border-[#D4AF37]/25 bg-[#14110E]'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
+                  1-Tap Feedback
+                </div>
+                {(order.status === 'COMPLETED' || paymentDone) && !feedbackSent && (
+                  <span className="rounded-full bg-[#D4AF37]/20 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">
+                    How was your meal?
+                  </span>
+                )}
               </div>
               {feedbackSent ? (
-                <p className="mt-2 text-xs font-semibold text-[#FFF9ED]">
-                  Thank you! Taste {tasteRating}★ • Service {serviceRating}★ saved.
-                </p>
+                <div className="mt-2.5 space-y-2.5">
+                  <p className="text-xs font-semibold text-[#FFF9ED]">
+                    Thank you! Taste {tasteRating}★ • Service {serviceRating}★ saved.
+                  </p>
+                  {tasteRating >= 4 && serviceRating >= 4 ? (
+                    <a
+                      href={
+                        order.branch?.googleReviewUrl ||
+                        `https://www.google.com/search?q=${encodeURIComponent(
+                          `${order.branch?.name || 'Spice Garden'} restaurant review`
+                        )}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex w-full items-center justify-center rounded-xl bg-[#D4AF37] py-2.5 text-xs font-bold text-[#14110E]"
+                    >
+                      Loved it? Leave a 1-Tap Google Review ★
+                    </a>
+                  ) : (
+                    <p className="text-[11px] text-[#D6C7AE]">
+                      Your private feedback has been shared directly with the restaurant manager.
+                    </p>
+                  )}
+                </div>
               ) : (
                 <div className="mt-3 space-y-2.5 text-xs">
                   <div className="flex items-center justify-between">
@@ -296,6 +348,15 @@ export default function TrackOrderPage({
                       ))}
                     </div>
                   </div>
+                  {(tasteRating <= 3 || serviceRating <= 3) && (
+                    <textarea
+                      rows={2}
+                      value={feedbackComment}
+                      onChange={(e) => setFeedbackComment(e.target.value)}
+                      placeholder="What could we improve? (Private to Manager)"
+                      className="w-full rounded-xl border border-[#D4AF37]/30 bg-[#14110E] p-2.5 text-xs text-[#FFF9ED] outline-none"
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={submitFeedback}
