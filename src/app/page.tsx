@@ -97,7 +97,14 @@ const FAQS = [
  * 2. Secondary: Obsidian Black (#14110E / #1E1914)
  * 3. Accent Text/Surface: Warm Ivory Cream (#FFF9ED / #D6C7AE)
  */
+import SplashScreen from '@/components/SplashScreen';
+
 export default function HomePage() {
+  return (
+    <>
+      <SplashScreen />
+      {/* existing page content continues */}
+
   const [activeStep, setActiveStep] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showEnquiryModal, setShowEnquiryModal] = useState(false);

@@ -27,6 +27,60 @@ export default function WaiterPage() {
   const { session } = useAuthGuard(['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [calls, setCalls] = useState<WaiterCall[]>([]);
   const [orders, setOrders] = useState<WaiterOrder[]>([]);
+  const [reservations, setReservations] = useState<any[]>([]);
+  const [transferOrderId, setTransferOrderId] = useState<string | null>(null);
+  const [targetTable, setTargetTable] = useState<string>('');
+
+  const reloadData = useCallback(async () => {
+    const [cRes, oRes, rRes] = await Promise.all([
+      fetch('/api/waiter-call'),
+      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY'),
+      fetch('/api/reservations'),
+    ]);
+    if (cRes.ok) {
+      const cData = await cRes.json();
+      setCalls(cData.calls || []);
+    }
+    if (oRes.ok) {
+      const oData = await oRes.json();
+      setOrders(oData.orders || []);
+    }
+    if (rRes.ok) {
+      const rData = await rRes.json();
+      setReservations(rData.reservations || []);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch('/api/waiter-call').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/reservations').then((r) => (r.ok ? r.json() : null)),
+    ]).then(([cData, oData, rData]) => {
+      if (!active) return;
+      if (cData) setCalls(cData.calls || []);
+      if (oData) setOrders(oData.orders || []);
+      if (rData) setReservations(rData.reservations || []);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useBranchRealtime(session?.user?.branchId, (eventType) => {
+    if (
+      eventType.startsWith('waiter.') ||
+      eventType.startsWith('order.') ||
+      eventType.startsWith('reservation.') ||
+      eventType === 'poll.sync'
+    ) {
+      reloadData();
+    }
+  });
+  const { session } = useAuthGuard(['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
+  const [calls, setCalls] = useState<WaiterCall[]>([]);
+  const [orders, setOrders] = useState<WaiterOrder[]>([]);
   const [transferOrderId, setTransferOrderId] = useState<string | null>(null);
   const [targetTable, setTargetTable] = useState<string>('');
 
@@ -160,6 +214,31 @@ export default function WaiterPage() {
         </section>
 
         {/* Active Table Orders */}
+        {/* Reservations Section */}
+        <section className=\"mt-8\">
+          <h2 className=\"text-sm font-bold uppercase tracking-wider text-[#D6C7AE]\">
+            Upcoming Reservations ({reservations.length})
+          </h2>
+          <div className=\"mt-3 grid gap-3 sm:grid-cols-2\">
+            {reservations.map((r) => (
+              <div
+                key={r.id}
+                className=\"flex flex-col justify-between rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-4\"
+              >
+                <div className=\"mb-2\">
+                  <div className=\"font-display text-xl font-bold\">{r.customerName}</div>
+                  <div className=\"text-xs text-[#FFF9ED]/80\">Phone: {r.customerPhone}</div>
+                </div>
+                <div className=\"text-xs\">
+                  Party of {r.partySize} • {new Date(r.reservedFor).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
+                </div>
+                {r.tableNumber && (
+                  <div className=\"mt-1 text-xs text-[#D6C7AE]\">Table #{r.tableNumber}</div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
         <section className="mt-8">
           <h2 className="text-sm font-bold uppercase tracking-wider text-[#D6C7AE]">
             Active Orders ({orders.length})
