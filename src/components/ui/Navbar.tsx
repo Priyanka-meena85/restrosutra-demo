@@ -17,13 +17,14 @@ import {
 } from 'lucide-react';
 
 const NAV_LINKS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/kitchen', label: 'Kitchen', icon: ChefHat },
-  { href: '/branches', label: 'Branches', icon: Store },
-  { href: '/menu-manager', label: 'Menu & Stock', icon: Utensils },
-  { href: '/customers', label: 'Customers', icon: Users },
-  { href: '/billing', label: 'Billing', icon: Receipt },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { href: '/kitchen', label: 'Kitchen', icon: ChefHat, roles: ['OWNER', 'BRANCH_MANAGER', 'KITCHEN_STAFF', 'WAITER', 'SUPER_ADMIN'] },
+  { href: '/waiter', label: 'Waiter', icon: Users, roles: ['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN'] },
+  { href: '/branches', label: 'Branches', icon: Store, roles: ['OWNER', 'SUPER_ADMIN'] },
+  { href: '/menu-manager', label: 'Menu & Stock', icon: Utensils, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { href: '/customers', label: 'Customers', icon: Users, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { href: '/billing', label: 'Billing', icon: Receipt, roles: ['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN'] },
+  { href: '/settings', label: 'Settings', icon: Settings, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
 ];
 
 export function Navbar({ title }: { title?: string }) {
@@ -67,7 +68,10 @@ export function Navbar({ title }: { title?: string }) {
         </div>
 
         <nav className="flex items-center gap-1.5 overflow-x-auto">
-          {NAV_LINKS.map((item) => {
+          {NAV_LINKS.filter((item) => {
+            const role = session?.user?.role;
+            return !role || item.roles.includes(role);
+          }).map((item) => {
             const active = pathname === item.href;
             return (
               <Link

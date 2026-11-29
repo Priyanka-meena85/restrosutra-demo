@@ -302,6 +302,7 @@ model Order {
   tasteRating     Int?
   serviceRating   Int?
   feedbackComment String?
+  feedbackResolved Boolean    @default(false)
   idempotencyKey  String?     @unique
   acceptedAt      DateTime?
   preparingAt     DateTime?

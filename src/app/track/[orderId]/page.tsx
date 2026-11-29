@@ -368,9 +368,19 @@ export default function TrackOrderPage({
               )}
             </div>
 
-            <div className="text-center pt-1">
-              <Link href="/my-orders" className="text-xs font-semibold text-[#D4AF37] hover:underline">
-                View All Past Orders &amp; Loyalty Stamps →
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+              <Link
+                href={
+                  order.branch?.slug && order.tableNumber
+                    ? `/menu/${order.branch.slug}/${order.tableNumber}`
+                    : `/menu/${order.branch?.slug || 'spice-garden'}`
+                }
+                className="rounded-xl border border-[#D4AF37]/35 bg-[#1E1914] px-4 py-2 text-xs font-bold text-[#D4AF37] hover:border-[#D4AF37]"
+              >
+                + Add More Items{order.tableNumber ? ` (Table #${order.tableNumber})` : ''}
+              </Link>
+              <Link href="/my-orders" className="text-xs font-semibold text-[#D6C7AE] hover:text-[#D4AF37] hover:underline">
+                View Past Orders &amp; Stamps →
               </Link>
             </div>
           </div>

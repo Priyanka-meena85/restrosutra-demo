@@ -85,3 +85,33 @@ export async function POST(req: NextRequest) {
     campaign: updated,
   });
 }
+
+export async function PUT(req: NextRequest) {
+  const { error, session } = await requireRole([
+    UserRole.OWNER,
+    UserRole.BRANCH_MANAGER,
+    UserRole.SUPER_ADMIN,
+  ]);
+  if (error || !session) return error!;
+
+  const restaurantId = session.user.restaurantId;
+  if (!restaurantId) return NextResponse.json({ error: 'No restaurant' }, { status: 400 });
+
+  const body = await req.json();
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  const promoCode = typeof body.promoCode === 'string' ? body.promoCode.trim() : null;
+  const type = Object.values(CampaignType).includes(body.type)
+    ? (body.type as CampaignType)
+    : CampaignType.CUSTOM;
+
+  if (!name || !message) {
+    return NextResponse.json({ error: 'Campaign name and message are required' }, { status: 400 });
+  }
+
+  const campaign = await prisma.whatsappCampaign.create({
+    data: { restaurantId, name, type, message, promoCode },
+  });
+
+  return NextResponse.json({ campaign }, { status: 201 });
+}

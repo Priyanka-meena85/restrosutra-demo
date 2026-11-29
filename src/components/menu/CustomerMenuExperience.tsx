@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -94,8 +94,24 @@ export function CustomerMenuExperience({
   const [modalQty, setModalQty] = useState(1);
   const [modalCustIds, setModalCustIds] = useState<string[]>([]);
 
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(`restoCart:${branchSlug}:${tableNum}`);
+        if (saved) return JSON.parse(saved) as CartItem[];
+      } catch {}
+    }
+    return [];
+  });
   const [cartOpen, setCartOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(`restoCart:${activeSlug}:${tableNum}`, JSON.stringify(cart));
+      } catch {}
+    }
+  }, [cart, activeSlug, tableNum]);
   const [cartPulse, setCartPulse] = useState(false);
   const [orderType, setOrderType] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY'>('DINE_IN');
   const [deliveryAddress, setDeliveryAddress] = useState('');
@@ -144,24 +160,31 @@ export function CustomerMenuExperience({
     };
   }, [activeSlug, tableNum]);
 
-  // Loyalty: load phone from localStorage, then fetch personal stamp count
-  useEffect(() => {
-    if (!stampPhone) return;
-    void lookupStamps(stampPhone);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stampPhone]);
-
-  const lookupStamps = useCallback(async (phone: string) => {
+  const lookupStamps = async (phone: string) => {
     if (!phone || phone.length < 10) return;
     setLoyaltyLoading(true);
-    const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
-    const r = await fetch(url);
-    if (r.ok) {
-      const d = await r.json();
-      if (d.loyalty) setLoyalty(d.loyalty);
+    try {
+      const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
+      const r = await fetch(url);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.loyalty) setLoyalty(d.loyalty);
+      }
+    } finally {
+      setLoyaltyLoading(false);
     }
-    setLoyaltyLoading(false);
-  }, [activeSlug, tableNum]);
+  };
+
+  // Loyalty: load phone from localStorage, then fetch personal stamp count
+  useEffect(() => {
+    if (!stampPhone || stampPhone.length < 10) return;
+    fetch(`/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(stampPhone)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.loyalty) setLoyalty(d.loyalty);
+      })
+      .catch(() => {});
+  }, [stampPhone, activeSlug, tableNum]);
 
   const handleStampPhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

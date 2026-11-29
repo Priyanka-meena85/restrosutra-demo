@@ -57,6 +57,7 @@ interface DashboardData {
     tasteRating: number;
     serviceRating: number;
     feedbackComment: string | null;
+    feedbackResolved?: boolean;
     waiterName: string | null;
     createdAt: string;
   }>;
@@ -87,17 +88,32 @@ export default function DashboardPage() {
   const [expPaid, setExpPaid] = useState(true);
   const [savingExp, setSavingExp] = useState(false);
   const [expRange, setExpRange] = useState<'all' | 'today' | 'week' | 'month'>('all');
+  const [selectedBranchId, setSelectedBranchId] = useState<string>('');
 
-  const loadDashboard = useCallback((range: 'all' | 'today' | 'week' | 'month' = expRange) => {
-    fetch(`/api/owner/dashboard?range=${range}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d) setData(d); })
-      .catch(() => {});
-  }, [expRange]);
+  const loadDashboard = useCallback(
+    (range: 'all' | 'today' | 'week' | 'month' = expRange, branchId: string = selectedBranchId) => {
+      const qs = new URLSearchParams({ range });
+      if (branchId) qs.set('branchId', branchId);
+      fetch(`/api/owner/dashboard?${qs.toString()}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => { if (d) setData(d); })
+        .catch(() => {});
+    },
+    [expRange, selectedBranchId]
+  );
 
   useEffect(() => {
-    loadDashboard(expRange);
-  }, [loadDashboard, expRange]);
+    loadDashboard(expRange, selectedBranchId);
+  }, [loadDashboard, expRange, selectedBranchId]);
+
+  const markFeedbackResolved = async (orderId: string) => {
+    const res = await fetch(`/api/orders/${orderId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feedbackResolved: true }),
+    });
+    if (res.ok) loadDashboard(expRange, selectedBranchId);
+  };
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,7 +169,21 @@ export default function DashboardPage() {
               Live Today Sale • Top Dishes • Staff Speed • Leakage Control
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {data && data.branches.length > 1 && (
+              <select
+                value={selectedBranchId}
+                onChange={(e) => setSelectedBranchId(e.target.value)}
+                className="rounded-xl border border-[#D4AF37]/35 bg-[#1E1914] px-3 py-2 text-xs font-semibold text-[#FFF9ED] outline-none"
+              >
+                <option value="">All Branches</option>
+                {data.branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            )}
             <Link
               href="/branches"
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4AF37]/35 bg-[#1E1914] px-4 py-2 text-xs font-semibold hover:border-[#D4AF37]"
@@ -442,9 +472,25 @@ export default function DashboardPage() {
                             Order #{fb.orderNumber}
                             {fb.tableNumber ? ` • Table #${fb.tableNumber}` : ''}
                           </span>
-                          <span className="font-bold text-[#D4AF37]">
-                            Taste {fb.tasteRating}★ • Service {fb.serviceRating}★
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-[#D4AF37]">
+                              Taste {fb.tasteRating}★ • Service {fb.serviceRating}★
+                            </span>
+                            {(fb.tasteRating <= 3 || fb.serviceRating <= 3) &&
+                              (fb.feedbackResolved ? (
+                                <span className="rounded-md bg-[#28211A] px-2 py-0.5 text-[10px] font-semibold text-[#D6C7AE]">
+                                  Resolved
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => markFeedbackResolved(fb.id)}
+                                  className="rounded-md bg-[#D4AF37] px-2 py-0.5 text-[10px] font-bold text-[#14110E]"
+                                >
+                                  Resolve
+                                </button>
+                              ))}
+                          </div>
                         </div>
                         {fb.feedbackComment && (
                           <p className="mt-1.5 text-[#D6C7AE]">&ldquo;{fb.feedbackComment}&rdquo;</p>

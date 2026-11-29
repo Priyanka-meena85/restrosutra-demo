@@ -30,6 +30,12 @@ export default function CustomersPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [waText, setWaText] = useState('2 Chicken Biryani, 1 Boondi Raita, Delivery');
   const [toast, setToast] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [segment, setSegment] = useState<'ALL' | 'VIP' | 'AT_RISK'>('ALL');
+  const [campName, setCampName] = useState('');
+  const [campMsg, setCampMsg] = useState('');
+  const [campPromo, setCampPromo] = useState('');
+  const [nowMs] = useState(() => Date.now());
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -69,6 +75,43 @@ export default function CustomersPage() {
     showToast(`WhatsApp campaign sent to ${d.dispatched ?? 0} customers!`);
     reload();
   };
+
+  const createCampaign = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!campName.trim() || !campMsg.trim()) return;
+    const res = await fetch('/api/automation/campaigns', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: campName.trim(),
+        message: campMsg.trim(),
+        promoCode: campPromo.trim() || undefined,
+        type: 'CUSTOM',
+      }),
+    });
+    if (res.ok) {
+      setCampName('');
+      setCampMsg('');
+      setCampPromo('');
+      showToast('New WhatsApp campaign created!');
+      reload();
+    }
+  };
+
+  const filteredCustomers = customers.filter((c) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const matchName = (c.name || '').toLowerCase().includes(q);
+      const matchPhone = c.phone.toLowerCase().includes(q);
+      if (!matchName && !matchPhone) return false;
+    }
+    if (segment === 'VIP' && c.totalVisits < 3) return false;
+    if (segment === 'AT_RISK') {
+      const daysSince = Math.floor((nowMs - new Date(c.lastVisitAt).getTime()) / 86400000);
+      if (daysSince < 15) return false;
+    }
+    return true;
+  });
 
   const simulateWhatsAppOrder = async () => {
     const res = await fetch('/api/webhooks/whatsapp', {
@@ -140,6 +183,39 @@ export default function CustomersPage() {
                 </div>
               ))}
             </div>
+            <form onSubmit={createCampaign} className="mt-4 space-y-2 border-t border-[#D4AF37]/15 pt-4 text-xs">
+              <div className="font-bold text-[#D4AF37]">Create Custom Campaign</div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  required
+                  value={campName}
+                  onChange={(e) => setCampName(e.target.value)}
+                  placeholder="Campaign Name (e.g. Weekend Biryani)"
+                  className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+                />
+                <input
+                  value={campPromo}
+                  onChange={(e) => setCampPromo(e.target.value)}
+                  placeholder="Promo Code (optional)"
+                  className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+                />
+              </div>
+              <div className="flex gap-2">
+                <input
+                  required
+                  value={campMsg}
+                  onChange={(e) => setCampMsg(e.target.value)}
+                  placeholder="WhatsApp message text..."
+                  className="flex-1 rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[#D4AF37] px-4 py-2 font-bold text-[#14110E]"
+                >
+                  Create
+                </button>
+              </div>
+            </form>
           </div>
 
           {/* WhatsApp Order Simulator */}
@@ -165,9 +241,33 @@ export default function CustomersPage() {
 
         {/* Customer CRM Table */}
         <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] overflow-hidden">
-          <div className="flex items-center gap-2 border-b border-[#D4AF37]/15 px-5 py-4">
-            <Users className="h-4 w-4 text-[#D4AF37]" />
-            <h2 className="font-display text-lg font-bold">Customer Directory ({customers.length})</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4AF37]/15 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-[#D4AF37]" />
+              <h2 className="font-display text-lg font-bold">Customer Directory ({filteredCustomers.length})</h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search name or phone..."
+                className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-1.5 outline-none"
+              />
+              {(['ALL', 'VIP', 'AT_RISK'] as const).map((seg) => (
+                <button
+                  key={seg}
+                  type="button"
+                  onClick={() => setSegment(seg)}
+                  className={`rounded-lg px-2.5 py-1.5 font-bold ${
+                    segment === seg
+                      ? 'bg-[#D4AF37] text-[#14110E]'
+                      : 'border border-[#D4AF37]/20 bg-[#14110E] text-[#D6C7AE]'
+                  }`}
+                >
+                  {seg === 'ALL' ? 'All' : seg === 'VIP' ? 'VIP (3+)' : 'At-Risk (15d+)'}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -182,7 +282,7 @@ export default function CustomersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D4AF37]/10">
-                {customers.map((c) => (
+                {filteredCustomers.map((c) => (
                   <tr key={c.id}>
                     <td className="p-3.5 font-semibold">{c.name || 'Guest'}</td>
                     <td className="p-3.5 text-[#D6C7AE]">{c.phone}</td>

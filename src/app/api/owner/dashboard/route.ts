@@ -166,6 +166,7 @@ export async function GET(req: NextRequest) {
     tasteRating: o.tasteRating!,
     serviceRating: o.serviceRating!,
     feedbackComment: o.feedbackComment,
+    feedbackResolved: o.feedbackResolved,
     waiterName: o.waiter?.name || null,
     createdAt: o.createdAt,
   }));

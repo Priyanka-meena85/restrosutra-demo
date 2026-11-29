@@ -10,6 +10,8 @@ import { OrderStatus, TableStatus, UserRole } from '@prisma/client';
 const updateOrderSchema = z.object({
   status: z.nativeEnum(OrderStatus).optional(),
   generateBill: z.boolean().optional(),
+  tableNumber: z.number().int().min(1).max(200).optional(),
+  feedbackResolved: z.boolean().optional(),
 });
 
 export async function GET(
@@ -75,7 +77,7 @@ export async function PATCH(
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { status, generateBill } = parsed.data;
+    const { status, generateBill, tableNumber, feedbackResolved } = parsed.data;
 
     // Leakage control: No order can be COMPLETED without bill generation
     if (status === OrderStatus.COMPLETED && !existing.billGenerated && !generateBill) {
@@ -87,6 +89,31 @@ export async function PATCH(
 
     const now = new Date();
     const updateData: Record<string, unknown> = {};
+
+    if (typeof feedbackResolved === 'boolean') {
+      updateData.feedbackResolved = feedbackResolved;
+    }
+
+    if (tableNumber && tableNumber !== existing.tableNumber) {
+      updateData.tableNumber = tableNumber;
+      if (existing.tableId) {
+        await prisma.table
+          .update({ where: { id: existing.tableId }, data: { status: TableStatus.FREE } })
+          .catch(() => {});
+      }
+      const targetTable = await prisma.table.findUnique({
+        where: { branchId_tableNumber: { branchId: existing.branchId, tableNumber } },
+      });
+      if (targetTable) {
+        updateData.tableId = targetTable.id;
+        await prisma.table.update({
+          where: { id: targetTable.id },
+          data: { status: TableStatus.OCCUPIED },
+        });
+      } else {
+        updateData.tableId = null;
+      }
+    }
 
     if (generateBill && !existing.billGenerated) {
       updateData.billGenerated = true;

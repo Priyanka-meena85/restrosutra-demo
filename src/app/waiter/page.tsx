@@ -27,6 +27,8 @@ export default function WaiterPage() {
   const { session } = useAuthGuard(['WAITER', 'OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [calls, setCalls] = useState<WaiterCall[]>([]);
   const [orders, setOrders] = useState<WaiterOrder[]>([]);
+  const [transferOrderId, setTransferOrderId] = useState<string | null>(null);
+  const [targetTable, setTargetTable] = useState<string>('');
 
   const reloadData = useCallback(async () => {
     const [cRes, oRes] = await Promise.all([
@@ -99,6 +101,21 @@ export default function WaiterPage() {
     reloadData();
   };
 
+  const transferTable = async (orderId: string) => {
+    const num = parseInt(targetTable, 10);
+    if (!num || num < 1) return;
+    const res = await fetch(`/api/orders/${orderId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tableNumber: num }),
+    });
+    if (res.ok) {
+      setTransferOrderId(null);
+      setTargetTable('');
+      reloadData();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#14110E] text-[#FFF9ED]">
       <Navbar title="Waiter Station" />
@@ -161,7 +178,42 @@ export default function WaiterPage() {
                     Order #{o.orderNumber} — Rs {o.totalAmount}
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {transferOrderId === o.id ? (
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        min="1"
+                        max="200"
+                        value={targetTable}
+                        onChange={(e) => setTargetTable(e.target.value)}
+                        placeholder="T#"
+                        className="w-14 rounded-lg border border-[#D4AF37]/40 bg-[#14110E] px-2 py-1.5 text-xs outline-none"
+                      />
+                      <button
+                        onClick={() => transferTable(o.id)}
+                        className="rounded-lg bg-[#D4AF37] px-2.5 py-1.5 text-xs font-bold text-[#14110E]"
+                      >
+                        Move
+                      </button>
+                      <button
+                        onClick={() => setTransferOrderId(null)}
+                        className="rounded-lg border border-[#D4AF37]/20 px-2 py-1.5 text-xs text-[#D6C7AE]"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setTransferOrderId(o.id);
+                        setTargetTable(String((o.tableNumber || 1) + 1));
+                      }}
+                      className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-2.5 py-2 text-xs font-semibold text-[#D6C7AE] hover:border-[#D4AF37]"
+                    >
+                      Move Table
+                    </button>
+                  )}
                   {!o.billGenerated && (
                     <button
                       onClick={() => generateBill(o.id)}

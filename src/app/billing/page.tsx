@@ -26,7 +26,9 @@ interface UnbilledOrder {
 }
 
 export default function BillingPage() {
-  useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN']);
+  const { session } = useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN']);
+  const canToggleRazorpay =
+    session?.user?.role === 'OWNER' || session?.user?.role === 'SUPER_ADMIN';
   const [combinedTotal, setCombinedTotal] = useState(0);
   const [reports, setReports] = useState<ZReport[]>([]);
   const [unbilled, setUnbilled] = useState<UnbilledOrder[]>([]);
@@ -59,6 +61,22 @@ export default function BillingPage() {
       active = false;
     };
   }, []);
+
+  const settleSingleMethod = async (order: UnbilledOrder, method: 'UPI' | 'CASH' | 'CARD') => {
+    const res = await fetch('/api/payments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: order.id,
+        splits: [{ amount: order.totalAmount, method }],
+        action: 'CONFIRM',
+      }),
+    });
+    if (res.ok) {
+      setToast(`Order #${order.orderNumber} settled via ${method}!`);
+      reload();
+    }
+  };
 
   const toggleRazorpay = async () => {
     const nextMode = razorpayMode === 'live' ? 'test' : 'live';
@@ -105,16 +123,18 @@ export default function BillingPage() {
               Separate GST, UPI ID &amp; Cash Drawer per branch + Combined Night Total
             </p>
           </div>
-          <button
-            onClick={toggleRazorpay}
-            className={`rounded-xl border px-4 py-2 text-xs font-bold ${
-              razorpayMode === 'live'
-                ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#FFF9ED]'
-                : 'border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#D4AF37]'
-            }`}
-          >
-            Razorpay Mode: {razorpayMode.toUpperCase()}
-          </button>
+          {canToggleRazorpay && (
+            <button
+              onClick={toggleRazorpay}
+              className={`rounded-xl border px-4 py-2 text-xs font-bold ${
+                razorpayMode === 'live'
+                  ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#FFF9ED]'
+                  : 'border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#D4AF37]'
+              }`}
+            >
+              Razorpay Mode: {razorpayMode.toUpperCase()}
+            </button>
+          )}
         </div>
 
         {toast && (
@@ -177,8 +197,8 @@ export default function BillingPage() {
                   <span className="font-bold text-[#D4AF37]">Order #{o.orderNumber}</span>
                   <span className="ml-2 text-[#D6C7AE]">({o.status})</span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-bold flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold flex items-center gap-1 mr-1">
                     <IndianRupee className="h-3.5 w-3.5" /> {o.totalAmount}
                   </span>
                   <button
@@ -190,15 +210,24 @@ export default function BillingPage() {
                         totalAmount: o.totalAmount,
                       })
                     }
-                    className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 px-3 py-1.5 font-semibold text-[#D4AF37]"
+                    className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/30 px-2.5 py-1.5 font-semibold text-[#D4AF37]"
                   >
                     <Printer className="h-3.5 w-3.5" /> GST Bill
                   </button>
+                  {(['UPI', 'CASH', 'CARD'] as const).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => settleSingleMethod(o, m)}
+                      className="rounded-lg border border-[#D4AF37]/25 bg-[#1E1914] px-2.5 py-1.5 font-semibold text-[#FFF9ED] hover:border-[#D4AF37]"
+                    >
+                      {m}
+                    </button>
+                  ))}
                   <button
                     onClick={() => settleHalfSplit(o)}
                     className="flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3 py-1.5 font-bold text-[#14110E]"
                   >
-                    <Split className="h-3.5 w-3.5" /> Settle 50/50 UPI + Cash
+                    <Split className="h-3.5 w-3.5" /> 50/50 Split
                   </button>
                 </div>
               </div>
