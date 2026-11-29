@@ -164,6 +164,7 @@ model Branch {
   menuOverrides BranchMenuOverride[]
   waiterCalls   WaiterCall[]
   expenses      Expense[]
+  reservations  TableReservation[]
   auditLogs     AuditLog[]
 
   @@index([restaurantId])
@@ -525,4 +526,33 @@ model Expense {
 
   @@index([branchId, createdAt])
   @@map("expenses")
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  CANCELLED
+  COMPLETED
+}
+
+model TableReservation {
+  id            String            @id @default(cuid())
+  branchId      String
+  customerName  String
+  customerPhone String
+  partySize     Int               @default(2)
+  reservedFor   DateTime
+  tableNumber   Int?
+  preOrderNotes String?
+  preOrderItems Json?
+  status        ReservationStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@index([branchId, reservedFor])
+  @@index([customerPhone])
+  @@map("table_reservations")
 }
