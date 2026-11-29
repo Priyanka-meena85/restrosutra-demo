@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
 import { useBranchRealtime } from '@/components/realtime/useBranchRealtime';
@@ -65,7 +65,6 @@ export default function WaiterPage() {
   const [targetTable, setTargetTable] = useState<string>('');
   const [seatResId, setSeatResId] = useState<string | null>(null);
   const [seatTableNum, setSeatTableNum] = useState<string>('');
-  // Bulk selection state
   const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set());
   const [bulkLoading, setBulkLoading] = useState(false);
 
@@ -78,14 +77,33 @@ export default function WaiterPage() {
     });
   };
 
-  const selectAll = () =>
-    setSelectedOrderIds(new Set(orders.map((o) => o.id)));
-
+  const selectAll = () => setSelectedOrderIds(new Set(orders.map((o) => o.id)));
   const clearSelection = () => setSelectedOrderIds(new Set());
+
+  async function reloadData() {
+    const [cRes, oRes, rRes] = await Promise.all([
+      fetch('/api/waiter-call'),
+      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY'),
+      fetch('/api/reservations'),
+    ]);
+    if (cRes.ok) {
+      const d = await cRes.json();
+      setCalls(d.calls || []);
+    }
+    if (oRes.ok) {
+      const d = await oRes.json();
+      setOrders(d.orders || []);
+    }
+    if (rRes.ok) {
+      const d = await rRes.json();
+      setReservations(d.reservations || []);
+    }
+  }
 
   const bulkGenerateBills = async () => {
     if (!selectedOrderIds.size) return;
     setBulkLoading(true);
+    const count = selectedOrderIds.size;
     await Promise.all(
       [...selectedOrderIds].map((id) =>
         fetch(`/api/orders/${id}`, {
@@ -97,7 +115,7 @@ export default function WaiterPage() {
     );
     setBulkLoading(false);
     clearSelection();
-    showToast(`Bills generated for ${selectedOrderIds.size} orders`);
+    showToast(`Bills generated for ${count} orders`);
     reloadData();
   };
 
@@ -124,31 +142,13 @@ export default function WaiterPage() {
     reloadData();
   };
 
-  const reloadData = useCallback(async () => {
-    const [cRes, oRes, rRes] = await Promise.all([
-      fetch('/api/waiter-call'),
-      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY'),
-      fetch('/api/reservations'),
-    ]);
-    if (cRes.ok) {
-      const cData = await cRes.json();
-      setCalls(cData.calls || []);
-    }
-    if (oRes.ok) {
-      const oData = await oRes.json();
-      setOrders(oData.orders || []);
-    }
-    if (rRes.ok) {
-      const rData = await rRes.json();
-      setReservations(rData.reservations || []);
-    }
-  }, []);
-
   useEffect(() => {
     let active = true;
     Promise.all([
       fetch('/api/waiter-call').then((r) => (r.ok ? r.json() : null)),
-      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/orders?status=PLACED,ACCEPTED,PREPARING,READY').then((r) =>
+        r.ok ? r.json() : null
+      ),
       fetch('/api/reservations').then((r) => (r.ok ? r.json() : null)),
     ]).then(([cData, oData, rData]) => {
       if (!active) return;
@@ -261,7 +261,7 @@ export default function WaiterPage() {
           Live table alerts, table-side billing &amp; reservations
         </p>
 
-        {/* Waiter Bulayein Alerts */}
+        {/* ── Waiter Bulayein Alerts ─────────────────────────────── */}
         <section className="mt-6">
           <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#F3C669]">
             <BellRing className="h-4 w-4" />
@@ -295,13 +295,14 @@ export default function WaiterPage() {
           )}
         </section>
 
-        {/* Active Table Orders */}
+        {/* ── Active Table Orders ────────────────────────────────── */}
         <section className="mt-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#D6C7AE]">
               <ClipboardList className="h-4 w-4 text-[#D4AF37]" />
               Active Orders ({orders.length})
             </h2>
+
             {/* Bulk action toolbar */}
             {orders.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
@@ -348,6 +349,7 @@ export default function WaiterPage() {
               </div>
             )}
           </div>
+
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {orders.map((o) => (
               <div
@@ -358,6 +360,7 @@ export default function WaiterPage() {
                     : 'border-[#D9A441]/15 bg-[#1E1914]'
                 }`}
               >
+                {/* Left: checkbox + order info */}
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -373,12 +376,15 @@ export default function WaiterPage() {
                   </button>
                   <div>
                     <div className="text-xs font-bold text-[#F3C669]">
-                    {o.tableNumber ? `Table #${o.tableNumber}` : o.orderType} • {o.status}
-                  </div>
-                  <div className="font-display text-lg font-bold">
-                    Order #{o.orderNumber} — Rs {o.totalAmount}
+                      {o.tableNumber ? `Table #${o.tableNumber}` : o.orderType} &bull; {o.status}
+                    </div>
+                    <div className="font-display text-lg font-bold">
+                      Order #{o.orderNumber} &mdash; Rs {o.totalAmount}
+                    </div>
                   </div>
                 </div>
+
+                {/* Right: action buttons */}
                 <div className="flex flex-wrap items-center gap-2">
                   {transferOrderId === o.id ? (
                     <div className="flex items-center gap-1">
@@ -403,7 +409,7 @@ export default function WaiterPage() {
                         onClick={() => setTransferOrderId(null)}
                         className="rounded-lg border border-[#D4AF37]/20 px-2 py-1.5 text-xs text-[#D6C7AE]"
                       >
-                        ✕
+                        &#10005;
                       </button>
                     </div>
                   ) : (
@@ -418,6 +424,7 @@ export default function WaiterPage() {
                       Move Table
                     </button>
                   )}
+
                   {!o.billGenerated && (
                     <button
                       type="button"
@@ -427,6 +434,7 @@ export default function WaiterPage() {
                       <Receipt className="h-3.5 w-3.5 text-[#D9A441]" /> Bill
                     </button>
                   )}
+
                   <button
                     type="button"
                     onClick={() => settleCash(o)}
@@ -440,7 +448,7 @@ export default function WaiterPage() {
           </div>
         </section>
 
-        {/* Upcoming Reservations */}
+        {/* ── Upcoming Reservations ──────────────────────────────── */}
         <section className="mt-8">
           <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#D4AF37]">
             <CalendarClock className="h-4 w-4" />
@@ -540,7 +548,7 @@ export default function WaiterPage() {
                             onClick={() => setSeatResId(null)}
                             className="rounded-lg border border-[#D4AF37]/20 px-2 py-1 text-xs text-[#D6C7AE]"
                           >
-                            ✕
+                            &#10005;
                           </button>
                         </div>
                       ) : (

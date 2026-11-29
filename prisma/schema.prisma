@@ -93,6 +93,8 @@ model User {
   staffProfile Staff?
   auditLogs    AuditLog[]
 
+  pushSubscription String?  // JSON string of PushSubscriptionJSON
+
   @@index([restaurantId])
   @@index([branchId])
   @@map("users")

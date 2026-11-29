@@ -4,6 +4,7 @@ import { prisma, dbErrorResponse } from '@/lib/prisma';
 import { requireRole } from '@/lib/auth';
 import { checkRateLimit, sanitizeText, verifySameOrigin } from '@/lib/security';
 import { emitRealtimeEvent } from '@/lib/realtime';
+import { sendBranchPush } from '@/lib/pushBranch';
 import { ReservationStatus, UserRole } from '@prisma/client';
 
 const createReservationSchema = z.object({
@@ -203,6 +204,12 @@ export async function POST(req: NextRequest) {
         reservedFor: reservation.reservedFor,
       },
     });
+
+    sendBranchPush(branch.id, {
+      title: 'New Table Reservation',
+      body: `${reservation.customerName} booked for ${reservation.partySize} guests`,
+      url: '/waiter',
+    }).catch(() => {});
 
     return NextResponse.json({ reservation }, { status: 201 });
   } catch (err) {

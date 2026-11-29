@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/notify/expense-reminder",
+      "schedule": "0 16 * * *"
+    }
+  ]
+}

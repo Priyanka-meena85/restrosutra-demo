@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -19,6 +19,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { SteamOverlay, TiltMenuCard } from '@/components/ui/LuxuryEffects';
+import { trackEvent } from '@/components/Analytics';
 
 interface Customization {
   id: string;
@@ -160,14 +161,7 @@ export function CustomerMenuExperience({
     };
   }, [activeSlug, tableNum]);
 
-  // Loyalty: load phone from localStorage, then fetch personal stamp count
-  useEffect(() => {
-    if (!stampPhone) return;
-    void lookupStamps(stampPhone);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stampPhone]);
-
-  const lookupStamps = useCallback(async (phone: string) => {
+  async function lookupStamps(phone: string) {
     if (!phone || phone.length < 10) return;
     setLoyaltyLoading(true);
     const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
@@ -177,7 +171,23 @@ export function CustomerMenuExperience({
       if (d.loyalty) setLoyalty(d.loyalty);
     }
     setLoyaltyLoading(false);
-  }, [activeSlug, tableNum]);
+  }
+
+  // Loyalty: load phone from localStorage, then fetch personal stamp count
+  useEffect(() => {
+    if (!stampPhone || stampPhone.length < 10) return;
+    let active = true;
+    const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(stampPhone)}`;
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (active && d?.loyalty) setLoyalty(d.loyalty);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [stampPhone, activeSlug, tableNum]);
 
   const handleStampPhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -302,6 +312,7 @@ export function CustomerMenuExperience({
         return;
       }
 
+      trackEvent('order_placed', { amount: data.order?.totalAmount ?? 0 });
       setCart([]);
       setCartOpen(false);
       router.push(`/track/${data.order.id}`);

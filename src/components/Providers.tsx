@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { SessionProvider } from 'next-auth/react';
 import { SplashScreen } from '@/components/SplashScreen';
 import { ToastProvider } from '@/components/ui/Toast';
+import { PushPrompt } from '@/components/PushPrompt';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <SessionProvider>
       <ToastProvider>
         <SplashScreen />
+        <PushPrompt />
         {children}
       </ToastProvider>
     </SessionProvider>

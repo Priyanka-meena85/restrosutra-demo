@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/ui/Navbar';
 import { useAuthGuard } from '@/components/auth/AuthGuard';
@@ -85,10 +85,9 @@ export default function CRMPage() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [feedback, setFeedback] = useState<Feedback[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  const loadAll = useCallback(async () => {
-    setLoading(true);
+  async function loadAll() {
     const [cRes, rRes, eRes, dRes] = await Promise.all([
       fetch('/api/customers'),
       fetch('/api/reservations'),
@@ -113,11 +112,27 @@ export default function CRMPage() {
       setFeedback(d.recentFeedback || []);
     }
     setLoading(false);
-  }, []);
+  }
 
   useEffect(() => {
-    loadAll();
-  }, [loadAll]);
+    let active = true;
+    Promise.all([
+      fetch('/api/customers').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/reservations').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/expenses').then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/owner/dashboard').then((r) => (r.ok ? r.json() : null)),
+    ]).then(([cData, rData, eData, dData]) => {
+      if (!active) return;
+      if (cData) setCustomers(cData.customers || []);
+      if (rData) setReservations(rData.reservations || []);
+      if (eData) setExpenses(eData.expenses || []);
+      if (dData) setFeedback(dData.recentFeedback || []);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const markFeedbackResolved = async (orderId: string) => {
     await fetch(`/api/orders/${orderId}`, {

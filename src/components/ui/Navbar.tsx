@@ -20,6 +20,7 @@ import {
   CalendarClock,
   Sparkles,
   History,
+  BarChart2,
 } from 'lucide-react';
 
 interface NavLinkItem {
@@ -35,7 +36,8 @@ const STAFF_NAV_LINKS: NavLinkItem[] = [
   { href: '/waiter', label: 'Waiter', icon: Users, roles: ['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN'] },
   { href: '/branches', label: 'Branches', icon: Store, roles: ['OWNER', 'SUPER_ADMIN'] },
   { href: '/menu-manager', label: 'Menu & Stock', icon: Utensils, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
-  { href: '/customers', label: 'CRM', icon: Users, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { href: '/customers', label: 'Customers', icon: Users, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
+  { href: '/crm', label: 'CRM Hub', icon: BarChart2, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
   { href: '/billing', label: 'Billing', icon: Receipt, roles: ['OWNER', 'BRANCH_MANAGER', 'WAITER', 'SUPER_ADMIN'] },
   { href: '/settings', label: 'Settings', icon: Settings, roles: ['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN'] },
 ];

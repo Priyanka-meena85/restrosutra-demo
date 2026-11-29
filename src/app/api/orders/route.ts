@@ -5,6 +5,7 @@ import { requireRole } from '@/lib/auth';
 import { verifyBranchProximity } from '@/lib/geo';
 import { checkRateLimit, getClientIp, sanitizeText, verifySameOrigin } from '@/lib/security';
 import { emitRealtimeEvent } from '@/lib/realtime';
+import { sendBranchPush } from '@/lib/pushBranch';
 import { triggerOrderAutomation } from '@/lib/automation';
 import { logAudit } from '@/lib/audit';
 import { OrderStatus, OrderType, TableStatus, UserRole } from '@prisma/client';
@@ -331,6 +332,12 @@ export async function POST(req: NextRequest) {
       restaurantId: branch.restaurantId,
       data: { order },
     });
+
+    sendBranchPush(branch.id, {
+      title: `New Order #${order.orderNumber}`,
+      body: `${order.tableNumber ? `Table #${order.tableNumber}` : order.orderType} — Rs ${order.totalAmount}`,
+      url: '/waiter',
+    }).catch(() => {});
 
     // Fire n8n & Google Sheets sync asynchronously
     triggerOrderAutomation({

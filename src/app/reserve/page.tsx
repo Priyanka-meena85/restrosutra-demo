@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Calendar, Clock, Users, Utensils, CheckCircle2, Phone, Plus, Minus } from 'lucide-react';
+import { trackEvent } from '@/components/Analytics';
 
 interface BranchOption {
   id: string;
@@ -124,6 +125,7 @@ export default function ReserveTablePage() {
         setError(typeof data.error === 'string' ? data.error : 'Could not complete reservation');
       } else {
         setConfirmed(data.reservation);
+        trackEvent('reservation_created', { partySize });
         if (typeof window !== 'undefined') {
           localStorage.setItem('restoLoyaltyPhone', customerPhone.trim());
         }
