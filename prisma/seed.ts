@@ -297,6 +297,7 @@ async function main() {
       category: 'Biryani',
       price: 650,
       isVeg: false,
+      isSignature: true,
       prepTimeMin: 18,
       imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&q=80',
     },
@@ -473,6 +474,7 @@ async function main() {
       email: 'aarav@example.com',
       totalVisits: 5,
       totalSpent: 4850,
+      loyaltyStamps: 3,
       favoriteDish: 'Chicken Biryani',
       lastVisitAt: new Date(Date.now() - 3 * 86400000),
     },
@@ -590,6 +592,8 @@ async function main() {
       totalAmount: 38420,
       billGenerated: true,
       billNumber: 'INV-PUR-1040',
+      tasteRating: 5,
+      serviceRating: 4,
       completedAt: new Date(Date.now() - 45 * 60000),
       items: {
         create: [
@@ -656,6 +660,8 @@ async function main() {
       totalAmount: 52180,
       billGenerated: true,
       billNumber: 'INV-MAL-2041',
+      tasteRating: 5,
+      serviceRating: 5,
       completedAt: new Date(Date.now() - 30 * 60000),
       items: {
         create: [

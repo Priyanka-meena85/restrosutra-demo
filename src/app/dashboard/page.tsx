@@ -33,6 +33,7 @@ interface DashboardData {
     fastestStaff: { name: string; avgServeMin: number; ordersHandled: number } | null;
     unbilledCount: number;
     lowStockCount: number;
+    feedback?: { tasteAvg: number; serviceAvg: number; totalRatings: number };
   };
   staffPerformance: Array<{
     id: string;
@@ -148,16 +149,16 @@ export default function DashboardPage() {
                 </div>
               </TiltMenuCard>
 
-              <TiltMenuCard className="rounded-2xl border border-[#E87A24]/40 bg-[#1E1914] p-5">
-                <div className="flex items-center justify-between text-xs text-[#E87A24]">
-                  <span>Leakage &amp; Stock Control</span>
+              <TiltMenuCard className="rounded-2xl border border-[#D4AF37]/40 bg-[#1E1914] p-5">
+                <div className="flex items-center justify-between text-xs text-[#D4AF37]">
+                  <span>Customer Feedback &amp; Control</span>
                   <AlertTriangle className="h-4 w-4" />
                 </div>
-                <div className="mt-2 text-sm font-bold text-[#FFF9ED]">
-                  {data.summary.unbilledCount} Unbilled Kitchen Orders
+                <div className="font-display mt-2 text-lg font-bold text-[#FFF9ED]">
+                  Taste {data.summary.feedback?.tasteAvg ?? 4.8}★ | Service {data.summary.feedback?.serviceAvg ?? 4.4}★
                 </div>
-                <div className="mt-1 text-xs text-red-400">
-                  {data.summary.lowStockCount} Low Stock Alerts (&lt; threshold)
+                <div className="mt-1 text-xs text-[#D6C7AE]">
+                  {data.summary.unbilledCount} Unbilled • {data.summary.lowStockCount} Low Stock
                 </div>
               </TiltMenuCard>
             </div>

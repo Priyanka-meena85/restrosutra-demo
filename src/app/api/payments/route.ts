@@ -142,6 +142,13 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      if (order.customerId) {
+        await tx.customer.update({
+          where: { id: order.customerId },
+          data: { loyaltyStamps: { increment: 1 } },
+        });
+      }
+
       return results;
     });
 

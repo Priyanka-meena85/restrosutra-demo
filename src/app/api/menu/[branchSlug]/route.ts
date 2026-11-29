@@ -54,34 +54,53 @@ export async function GET(
 
     const overrideMap = new Map(branch.menuOverrides.map((o) => [o.menuItemId, o]));
 
-    const items = branch.restaurant.menus.flatMap((menu) =>
-      menu.items.map((item) => {
-        const override = overrideMap.get(item.id);
-        const outOfIngredient = item.ingredients.some(
-          (ing) => ing.stockItem.branchId === branch.id && ing.stockItem.quantity < ing.quantityUsed
-        );
-        const effectivePrice = override?.price ?? item.price;
-        const effectiveAvailable =
-          outOfIngredient ? false : (override?.isAvailable ?? item.isAvailable);
+    const items = branch.restaurant.menus
+      .flatMap((menu) =>
+        menu.items.map((item) => {
+          const override = overrideMap.get(item.id);
+          const outOfIngredient = item.ingredients.some(
+            (ing) => ing.stockItem.branchId === branch.id && ing.stockItem.quantity < ing.quantityUsed
+          );
+          const effectivePrice = override?.price ?? item.price;
+          const effectiveAvailable =
+            outOfIngredient ? false : (override?.isAvailable ?? item.isAvailable);
 
-        return {
-          id: item.id,
-          name: item.name,
-          description: item.description,
-          category: item.category,
-          price: effectivePrice,
-          basePrice: item.price,
-          isVeg: item.isVeg,
-          isAvailable: effectiveAvailable,
-          outOfStockReason: outOfIngredient ? 'Ingredient out of stock' : null,
-          imageUrl: item.imageUrl,
-          prepTimeMin: item.prepTimeMin,
-          customizations: item.customizations,
-        };
-      })
-    );
+          return {
+            id: item.id,
+            name: item.name,
+            description: item.description,
+            category: item.category,
+            price: effectivePrice,
+            basePrice: item.price,
+            isVeg: item.isVeg,
+            isSignature: item.isSignature,
+            isAvailable: effectiveAvailable,
+            outOfStockReason: outOfIngredient ? 'Ingredient out of stock' : null,
+            imageUrl: item.imageUrl,
+            prepTimeMin: item.prepTimeMin,
+            customizations: item.customizations,
+          };
+        })
+      )
+      .sort((a, b) => Number(b.isSignature) - Number(a.isSignature));
+
+    const phoneParam = req.nextUrl.searchParams.get('phone');
+    let loyaltyStamps = 3; // Default Spice Garden Club demo stamp preview (3/5)
+    if (phoneParam) {
+      const cust = await prisma.customer.findUnique({
+        where: { restaurantId_phone: { restaurantId: branch.restaurant.id, phone: phoneParam } },
+        select: { loyaltyStamps: true },
+      });
+      if (cust) loyaltyStamps = cust.loyaltyStamps;
+    }
 
     return NextResponse.json({
+      loyalty: {
+        clubName: `${branch.restaurant.name} Club`,
+        stamps: loyaltyStamps,
+        target: 5,
+        reward: 'FREE Signature Biryani',
+      },
       restaurant: {
         id: branch.restaurant.id,
         name: branch.restaurant.name,

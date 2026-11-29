@@ -32,6 +32,19 @@ export default function TrackOrderPage({
   const [splitMethod, setSplitMethod] = useState<'UPI' | 'CASH' | 'CARD'>('UPI');
   const [upiQr, setUpiQr] = useState<string | null>(null);
   const [paymentDone, setPaymentDone] = useState(false);
+  const [tasteRating, setTasteRating] = useState(5);
+  const [serviceRating, setServiceRating] = useState(5);
+  const [feedbackSent, setFeedbackSent] = useState(false);
+
+  const submitFeedback = async () => {
+    if (!order) return;
+    const res = await fetch(`/api/orders/${order.id}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tasteRating, serviceRating }),
+    });
+    if (res.ok) setFeedbackSent(true);
+  };
 
   useEffect(() => {
     let active = true;
@@ -237,6 +250,62 @@ export default function TrackOrderPage({
                 )}
               </div>
             )}
+
+            {/* 1-Tap Feedback (Taste + Service) */}
+            <div className="mt-5 rounded-2xl border border-[#D4AF37]/25 bg-[#14110E] p-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
+                1-Tap Feedback
+              </div>
+              {feedbackSent ? (
+                <p className="mt-2 text-xs font-semibold text-[#FFF9ED]">
+                  Thank you! Taste {tasteRating}★ • Service {serviceRating}★ saved.
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#D6C7AE]">Taste</span>
+                    <div className="flex gap-1.5">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setTasteRating(n)}
+                          className={`h-7 w-7 rounded-lg font-bold ${
+                            n <= tasteRating ? 'bg-[#D4AF37] text-[#14110E]' : 'bg-[#1E1914] text-[#D6C7AE]'
+                          }`}
+                        >
+                          ★
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#D6C7AE]">Service</span>
+                    <div className="flex gap-1.5">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setServiceRating(n)}
+                          className={`h-7 w-7 rounded-lg font-bold ${
+                            n <= serviceRating ? 'bg-[#D4AF37] text-[#14110E]' : 'bg-[#1E1914] text-[#D6C7AE]'
+                          }`}
+                        >
+                          ★
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={submitFeedback}
+                    className="w-full rounded-xl bg-[#D4AF37] py-2 text-xs font-bold text-[#14110E]"
+                  >
+                    Submit Feedback
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

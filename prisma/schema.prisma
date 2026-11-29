@@ -192,6 +192,7 @@ model MenuItem {
   category    String
   price       Float
   isVeg       Boolean  @default(true)
+  isSignature Boolean  @default(false)
   isAvailable Boolean  @default(true)
   imageUrl    String?
   prepTimeMin Int      @default(12)
@@ -296,6 +297,8 @@ model Order {
   notes           String?
   billGenerated   Boolean     @default(false)
   billNumber      String?
+  tasteRating     Int?
+  serviceRating   Int?
   idempotencyKey  String?     @unique
   acceptedAt      DateTime?
   preparingAt     DateTime?
@@ -414,9 +417,10 @@ model Customer {
   phone        String
   email        String?
   birthday     DateTime?
-  totalVisits  Int       @default(1)
-  totalSpent   Float     @default(0)
-  lastVisitAt  DateTime  @default(now())
+  totalVisits   Int       @default(1)
+  totalSpent    Float     @default(0)
+  loyaltyStamps Int       @default(0)
+  lastVisitAt   DateTime  @default(now())
   favoriteDish String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

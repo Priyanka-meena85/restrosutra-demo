@@ -32,6 +32,7 @@ interface MenuItem {
   category: string;
   price: number;
   isVeg: boolean;
+  isSignature?: boolean;
   isAvailable: boolean;
   imageUrl: string | null;
   prepTimeMin: number;
@@ -68,6 +69,12 @@ export function CustomerMenuExperience({
     geoRadiusM: number;
   } | null>(null);
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [loyalty, setLoyalty] = useState<{
+    clubName: string;
+    stamps: number;
+    target: number;
+    reward: string;
+  } | null>(null);
   const [vegOnly, setVegOnly] = useState<'ALL' | 'VEG' | 'NON_VEG'>('ALL');
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
@@ -104,6 +111,7 @@ export function CustomerMenuExperience({
           setBranch(data.branch);
           setRestaurantName(data.restaurant?.name || 'Spice Garden');
           setItems(data.items || []);
+          if (data.loyalty) setLoyalty(data.loyalty);
         }
         setLoading(false);
       })
@@ -313,6 +321,42 @@ export function CustomerMenuExperience({
       </header>
 
       <main className="mx-auto max-w-2xl px-4 pt-4">
+        {/* Loyalty Stamp Card — Spice Garden Club */}
+        {loyalty && (
+          <div className="mb-4 rounded-2xl border border-[#D4AF37]/40 bg-[#1E1914] p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
+                  {loyalty.clubName}
+                </div>
+                <div className="font-display text-base font-bold text-[#FFF9ED]">
+                  {loyalty.stamps % loyalty.target}/{loyalty.target} Stamps • {loyalty.reward}
+                </div>
+              </div>
+              <span className="rounded-full bg-[#D4AF37] px-2.5 py-1 text-[11px] font-bold text-[#14110E]">
+                1 Bill = 1 Stamp
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-5 gap-2">
+              {Array.from({ length: loyalty.target }).map((_, idx) => {
+                const filled = idx < (loyalty.stamps % loyalty.target || (loyalty.stamps > 0 ? loyalty.target : 0));
+                return (
+                  <div
+                    key={idx}
+                    className={`flex h-8 items-center justify-center rounded-lg border text-xs font-bold ${
+                      filled
+                        ? 'border-[#D4AF37] bg-[#D4AF37] text-[#14110E]'
+                        : 'border-[#D4AF37]/25 bg-[#14110E] text-[#D6C7AE]'
+                    }`}
+                  >
+                    {filled ? '★' : idx + 1}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="flex gap-2">
           <div className="flex flex-1 items-center rounded-xl border border-[#D4AF37]/20 bg-[#1E1914] px-3">
             <Search className="h-4 w-4 text-[#D6C7AE]" />
@@ -393,6 +437,11 @@ export function CustomerMenuExperience({
                       }`}
                     />
                     <h3 className="font-display text-base font-semibold text-[#FFF9ED]">{item.name}</h3>
+                    {item.isSignature && (
+                      <span className="rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-bold text-[#D4AF37]">
+                        ⭐ Signature
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs text-[#D6C7AE]">{item.description}</p>
                 </div>

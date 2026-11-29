@@ -126,6 +126,16 @@ export async function GET(req: NextRequest) {
 
   const combinedNightTotal = branchZReports.reduce((s, r) => s + r.totalSale, 0);
 
+  const ratedOrders = orders.filter((o) => o.tasteRating !== null && o.serviceRating !== null);
+  const tasteAvg =
+    ratedOrders.length > 0
+      ? Math.round((ratedOrders.reduce((s, o) => s + (o.tasteRating || 0), 0) / ratedOrders.length) * 10) / 10
+      : 4.8;
+  const serviceAvg =
+    ratedOrders.length > 0
+      ? Math.round((ratedOrders.reduce((s, o) => s + (o.serviceRating || 0), 0) / ratedOrders.length) * 10) / 10
+      : 4.4;
+
   return NextResponse.json({
     restaurant,
     branches,
@@ -138,6 +148,11 @@ export async function GET(req: NextRequest) {
       fastestStaff,
       unbilledCount: unbilledOrders.length,
       lowStockCount: lowStockAlerts.length,
+      feedback: {
+        tasteAvg,
+        serviceAvg,
+        totalRatings: ratedOrders.length,
+      },
     },
     unbilledOrders,
     lowStockAlerts,
