@@ -198,7 +198,7 @@ export default function KdsPage() {
                     <span className="text-[#D6C7AE]">Status: {order.status}</span>
                     <span
                       className={`flex items-center gap-1 font-semibold ${
-                        order.billGenerated ? 'text-emerald-400' : 'text-[#F3C669]'
+                        order.billGenerated ? 'text-[#D4AF37]' : 'text-[#F3C669]'
                       }`}
                     >
                       <Receipt className="h-3.5 w-3.5" />
@@ -226,7 +226,7 @@ export default function KdsPage() {
                     {order.status === 'PREPARING' && (
                       <button
                         onClick={() => updateStatus(order.id, 'READY')}
-                        className="col-span-2 rounded-xl bg-[#1E4D3B] py-3 text-sm font-bold text-emerald-200"
+                        className="col-span-2 rounded-xl bg-[#28211A] py-3 text-sm font-bold text-[#FFF9ED]"
                       >
                         Mark READY
                       </button>
@@ -234,7 +234,7 @@ export default function KdsPage() {
                     {order.status === 'READY' && (
                       <button
                         onClick={() => updateStatus(order.id, 'COMPLETED', !order.billGenerated)}
-                        className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white"
+                        className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl bg-[#D4AF37] py-3 text-sm font-bold text-white"
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         {order.billGenerated ? 'Complete Order' : 'Generate Bill & Complete'}

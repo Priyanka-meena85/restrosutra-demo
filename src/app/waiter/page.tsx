@@ -172,7 +172,7 @@ export default function WaiterPage() {
                   )}
                   <button
                     onClick={() => settleCash(o)}
-                    className="flex items-center gap-1 rounded-xl bg-[#1E4D3B] px-3 py-2 text-xs font-bold text-emerald-200"
+                    className="flex items-center gap-1 rounded-xl bg-[#28211A] px-3 py-2 text-xs font-bold text-[#FFF9ED]"
                   >
                     <IndianRupee className="h-3.5 w-3.5" /> Settle
                   </button>

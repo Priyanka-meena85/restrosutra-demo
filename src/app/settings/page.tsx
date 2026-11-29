@@ -162,7 +162,7 @@ export default function SettingsPage() {
         </div>
 
         {toast && (
-          <div className="rounded-xl bg-[#0B3D2E] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+          <div className="rounded-xl bg-[#1E1914] px-4 py-2.5 text-xs font-semibold text-[#FFF9ED]">
             {toast}
           </div>
         )}
@@ -173,7 +173,7 @@ export default function SettingsPage() {
               <h2 className="font-display text-2xl font-bold text-[#D4AF37]">{b.name}</h2>
               <button
                 onClick={() => saveBranch(b)}
-                className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#14110E]"
+                className="flex items-center gap-1.5 rounded-xl bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#14110E]"
               >
                 <Save className="h-4 w-4" /> Save Settings
               </button>
@@ -334,7 +334,7 @@ export default function SettingsPage() {
             </select>
             <button
               type="submit"
-              className="rounded-xl bg-[#E87A24] px-4 py-2 font-bold text-[#14110E]"
+              className="rounded-xl bg-[#D4AF37] px-4 py-2 font-bold text-[#14110E]"
             >
               + Add Staff
             </button>
@@ -357,7 +357,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => toggleDuty(s.id, s.isOnDuty)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                    s.isOnDuty ? 'bg-[#0B3D2E] text-emerald-200' : 'bg-[#28211A] text-[#D6C7AE]'
+                    s.isOnDuty ? 'bg-[#1E1914] text-[#FFF9ED]' : 'bg-[#28211A] text-[#D6C7AE]'
                   }`}
                 >
                   {s.isOnDuty ? 'On Duty' : 'Off Duty'}

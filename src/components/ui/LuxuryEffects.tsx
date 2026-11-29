@@ -39,7 +39,7 @@ export function Floating3DQR({ label = 'Table #1 • Spice Garden' }: { label?: 
   return (
     <div className="perspective-[1000px] flex items-center justify-center">
       <div className="animate-float-3d relative flex h-56 w-52 flex-col items-center justify-center rounded-3xl border border-[#D4AF37]/50 bg-gradient-to-br from-[#28211A] via-[#0F0E0B] to-[#14110E] p-5 shadow-[0_25px_60px_rgba(212,175,55,0.22)]">
-        <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-tr from-[#D4AF37]/20 via-transparent to-[#E87A24]/15 blur-md -z-10" />
+        <div className="absolute -inset-0.5 rounded-3xl bg-gradient-to-tr from-[#D4AF37]/20 via-transparent to-[#D4AF37]/15 blur-md -z-10" />
         <div className="flex h-36 w-36 items-center justify-center rounded-2xl bg-[#FFF9ED] p-3 shadow-inner">
           <QrCode className="h-full w-full text-[#14110E]" strokeWidth={1.6} />
         </div>
@@ -135,7 +135,7 @@ export function Sales3DBarChart({
               initial={{ height: 0 }}
               animate={{ height: `${heightPct}%` }}
               transition={{ duration: 0.7, delay: idx * 0.12, ease: 'easeOut' }}
-              className="relative w-14 sm:w-20 rounded-t-xl bg-gradient-to-b from-[#D4AF37] via-[#C9A227] to-[#0B3D2E] shadow-[8px_0_20px_rgba(212,175,55,0.2)]"
+              className="relative w-14 sm:w-20 rounded-t-xl bg-gradient-to-b from-[#D4AF37] via-[#C9A227] to-[#1E1914] shadow-[8px_0_20px_rgba(212,175,55,0.2)]"
             >
               <div className="absolute -right-2 top-1 bottom-0 w-2 rounded-tr-lg bg-[#8A6D1B]/60 skew-y-[25deg]" />
             </motion.div>

@@ -145,7 +145,7 @@ export default function TrackOrderPage({
                 </span>
                 <h1 className="font-display text-3xl font-bold">Order #{order.orderNumber}</h1>
               </div>
-              <span className="rounded-full bg-[#0B3D2E] px-3.5 py-1 text-xs font-bold text-emerald-300">
+              <span className="rounded-full border border-[#D4AF37]/40 bg-[#1E1914] px-3.5 py-1 text-xs font-bold text-[#D4AF37]">
                 {order.status}
               </span>
             </div>
@@ -187,8 +187,8 @@ export default function TrackOrderPage({
 
             {/* Split Payment */}
             {paymentDone ? (
-              <div className="mt-5 flex items-center gap-2 rounded-xl bg-[#0B3D2E] p-3.5 text-xs font-semibold text-emerald-200">
-                <CheckCircle2 className="h-4 w-4" />
+              <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#1E1914] p-3.5 text-xs font-semibold text-[#FFF9ED]">
+                <CheckCircle2 className="h-4 w-4 text-[#D4AF37]" />
                 Payment Captured! Enjoy your meal.
               </div>
             ) : (
@@ -231,7 +231,7 @@ export default function TrackOrderPage({
                 </div>
                 <button
                   onClick={handlePay}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#E87A24] py-3 text-xs font-bold text-[#0A0A0A]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4AF37] py-3 text-xs font-bold text-[#14110E]"
                 >
                   <QrCode className="h-4 w-4" />
                   Pay Rs {(order.totalAmount / splitPeople).toFixed(2)} / person via {splitMethod}

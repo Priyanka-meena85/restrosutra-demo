@@ -322,7 +322,7 @@ export default function LoginPage() {
                 placeholder="Enter 6-digit code"
                 className="mt-1 w-full rounded-xl border border-[#D4AF37]/20 bg-[#14110E] px-3 py-2.5 text-sm text-[#FFF9ED] outline-none"
               />
-              {otpSentMsg && <p className="mt-1.5 text-xs text-emerald-400">{otpSentMsg}</p>}
+              {otpSentMsg && <p className="mt-1.5 text-xs text-[#D4AF37]">{otpSentMsg}</p>}
             </div>
           )}
 

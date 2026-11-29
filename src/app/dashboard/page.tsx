@@ -91,7 +91,7 @@ export default function DashboardPage() {
             </Link>
             <Link
               href="/billing"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-4 py-2 text-xs font-bold text-[#14110E]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#14110E]"
             >
               Z-Report &amp; Billing
             </Link>
@@ -125,7 +125,7 @@ export default function DashboardPage() {
               <TiltMenuCard className="rounded-2xl border border-[#D4AF37]/25 bg-[#1E1914] p-5">
                 <div className="flex items-center justify-between text-xs text-[#D6C7AE]">
                   <span>Top Selling Dish</span>
-                  <TrendingUp className="h-4 w-4 text-emerald-400" />
+                  <TrendingUp className="h-4 w-4 text-[#D4AF37]" />
                 </div>
                 <div className="font-display mt-2 text-xl font-bold">
                   {data.summary.topDishes[0]?.name || 'Chicken Biryani'}
@@ -143,7 +143,7 @@ export default function DashboardPage() {
                 <div className="font-display mt-2 text-xl font-bold">
                   {data.summary.fastestStaff?.name || 'Waiter Ali'}
                 </div>
-                <div className="mt-1 text-xs text-emerald-400">
+                <div className="mt-1 text-xs text-[#D4AF37]">
                   {data.summary.fastestStaff?.avgServeMin || 6} min avg •{' '}
                   {data.summary.fastestStaff?.ordersHandled || 0} orders
                 </div>
@@ -205,10 +205,10 @@ export default function DashboardPage() {
                       key={t.id}
                       className={`rounded-xl border p-2 text-center text-[11px] ${
                         t.status === 'OCCUPIED'
-                          ? 'border-[#E87A24]/50 bg-[#E87A24]/15 text-[#E87A24]'
+                          ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]'
                           : t.status === 'BILL_PENDING'
                           ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]'
-                          : 'border-[#0B3D2E] bg-[#0B3D2E]/50 text-emerald-300'
+                          : 'border-[#1E1914] bg-[#1E1914]/50 text-[#FFF9ED]'
                       }`}
                     >
                       <div className="font-bold">T{t.tableNumber}</div>

@@ -87,7 +87,7 @@ export default function BranchesPage() {
             </p>
           </div>
           {leader && (
-            <div className="flex items-center gap-2 rounded-full border border-emerald-500/40 bg-[#0B3D2E]/60 px-4 py-1.5 text-xs font-bold text-emerald-300">
+            <div className="flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#1E1914]/60 px-4 py-1.5 text-xs font-bold text-[#FFF9ED]">
               <TrendingUp className="h-4 w-4" />
               Leading Branch: {leader.branchName} (Rs {leader.totalSale.toLocaleString('en-IN')})
             </div>
@@ -95,7 +95,7 @@ export default function BranchesPage() {
         </div>
 
         {/* Night Closing Combined Banner */}
-        <div className="mt-6 rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-r from-[#1E1914] via-[#28211A] to-[#0B3D2E]/30 p-6">
+        <div className="mt-6 rounded-3xl border border-[#D4AF37]/40 bg-gradient-to-r from-[#1E1914] via-[#28211A] to-[#1E1914]/30 p-6">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D4AF37]">
             <MoonStar className="h-4 w-4" />
             Combined Night View Total
@@ -109,7 +109,7 @@ export default function BranchesPage() {
         </div>
 
         {toast && (
-          <div className="mt-4 rounded-xl bg-[#0B3D2E] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+          <div className="mt-4 rounded-xl bg-[#1E1914] px-4 py-2.5 text-xs font-semibold text-[#FFF9ED]">
             {toast}
           </div>
         )}
@@ -180,7 +180,7 @@ export default function BranchesPage() {
           </div>
           <button
             type="submit"
-            className="flex items-center gap-1.5 rounded-xl bg-[#E87A24] px-5 py-2.5 text-xs font-bold text-[#14110E]"
+            className="flex items-center gap-1.5 rounded-xl bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#14110E]"
           >
             <Plus className="h-4 w-4" /> Add Branch &amp; Clone Menu
           </button>

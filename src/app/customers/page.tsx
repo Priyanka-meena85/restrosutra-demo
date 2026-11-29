@@ -101,14 +101,14 @@ export default function CustomersPage() {
               Auto-synced via n8n webhook • 3-Day SAVE20 • 15-Day Winback • Birthday Free Dessert
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-emerald-500/40 bg-[#0B3D2E]/50 px-3.5 py-1.5 text-xs font-semibold text-emerald-300">
+          <div className="flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-[#1E1914]/50 px-3.5 py-1.5 text-xs font-semibold text-[#FFF9ED]">
             <Sheet className="h-3.5 w-3.5" />
             n8n → Google Sheets Active
           </div>
         </div>
 
         {toast && (
-          <div className="rounded-xl bg-[#0B3D2E] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+          <div className="rounded-xl bg-[#1E1914] px-4 py-2.5 text-xs font-semibold text-[#FFF9ED]">
             {toast}
           </div>
         )}
@@ -133,7 +133,7 @@ export default function CustomersPage() {
                   <p className="mt-1.5 text-[#FFF9ED]/90">&ldquo;{c.message}&rdquo;</p>
                   <button
                     onClick={() => runCampaign(c.id)}
-                    className="mt-3 rounded-lg bg-[#0B3D2E] px-3.5 py-1.5 text-[11px] font-bold text-emerald-200"
+                    className="mt-3 rounded-lg bg-[#1E1914] px-3.5 py-1.5 text-[11px] font-bold text-[#FFF9ED]"
                   >
                     Trigger Campaign Now
                   </button>
@@ -156,7 +156,7 @@ export default function CustomersPage() {
             />
             <button
               onClick={simulateWhatsAppOrder}
-              className="mt-3 flex items-center gap-2 rounded-xl bg-[#E87A24] px-5 py-2.5 text-xs font-bold text-[#14110E]"
+              className="mt-3 flex items-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-[#14110E]"
             >
               <Send className="h-4 w-4" /> Send WhatsApp Order to Kitchen
             </button>

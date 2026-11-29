@@ -314,7 +314,7 @@ export function CustomerMenuExperience({
         )}
 
         {waiterToast && (
-          <div className="mx-auto mt-2 max-w-2xl rounded-xl bg-[#0B3D2E] px-3 py-2 text-center text-xs font-semibold text-[#FFF9ED]">
+          <div className="mx-auto mt-2 max-w-2xl rounded-xl bg-[#1E1914] px-3 py-2 text-center text-xs font-semibold text-[#FFF9ED]">
             {waiterToast}
           </div>
         )}
@@ -376,7 +376,7 @@ export function CustomerMenuExperience({
           >
             {vegOnly === 'VEG' ? (
               <>
-                <Leaf className="h-4 w-4 text-emerald-400" /> Veg
+                <Leaf className="h-4 w-4 text-[#D4AF37]" /> Veg
               </>
             ) : vegOnly === 'NON_VEG' ? (
               <>
@@ -456,7 +456,7 @@ export function CustomerMenuExperience({
                   {item.isAvailable ? (
                     <button
                       onClick={() => openCustomize(item)}
-                      className="rounded-xl bg-[#E87A24] px-4 py-1.5 text-xs font-bold text-[#14110E] active:scale-95"
+                      className="rounded-xl bg-[#D4AF37] px-4 py-1.5 text-xs font-bold text-[#14110E] active:scale-95"
                     >
                       + Add
                     </button>
@@ -477,7 +477,7 @@ export function CustomerMenuExperience({
           <motion.button
             animate={cartPulse ? { scale: [1, 1.05, 1] } : {}}
             onClick={() => setCartOpen(true)}
-            className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-[#E87A24] px-5 py-3.5 text-[#14110E] shadow-2xl shadow-[#E87A24]/30"
+            className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-[#D4AF37] px-5 py-3.5 text-[#14110E] shadow-2xl shadow-[#D4AF37]/30"
           >
             <div className="flex items-center gap-2.5">
               <ShoppingBag className="h-5 w-5" />
@@ -554,7 +554,7 @@ export function CustomerMenuExperience({
                 </div>
                 <button
                   onClick={addToCart}
-                  className="rounded-xl bg-[#E87A24] px-6 py-3 text-sm font-bold text-[#14110E]"
+                  className="rounded-xl bg-[#D4AF37] px-6 py-3 text-sm font-bold text-[#14110E]"
                 >
                   Add • Rs{' '}
                   {(modalItem.price +
@@ -692,7 +692,7 @@ export function CustomerMenuExperience({
               <button
                 onClick={handlePlaceOrder}
                 disabled={placing}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#E87A24] py-3.5 text-sm font-bold text-[#14110E] disabled:opacity-50"
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4AF37] py-3.5 text-sm font-bold text-[#14110E] disabled:opacity-50"
               >
                 <Sparkles className="h-4 w-4" />
                 {placing ? 'Sending to Kitchen...' : `Place Order • Rs ${grandTotal}`}

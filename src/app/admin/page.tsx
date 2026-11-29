@@ -107,7 +107,7 @@ export default function SuperAdminPage() {
               <div className="rounded-2xl border border-[#D9A441]/20 bg-[#110E0B] p-5">
                 <div className="flex items-center justify-between text-xs text-[#B6A88E]">
                   <span>Total Restaurants</span>
-                  <Building2 className="h-4 w-4 text-emerald-400" />
+                  <Building2 className="h-4 w-4 text-[#D4AF37]" />
                 </div>
                 <div className="font-display mt-2 text-3xl font-bold">
                   {data.metrics.totalRestaurants}
@@ -115,7 +115,7 @@ export default function SuperAdminPage() {
               </div>
               <div className="rounded-2xl border border-[#D9A441]/20 bg-[#110E0B] p-5">
                 <div className="text-xs text-[#B6A88E]">Active Clients</div>
-                <div className="font-display mt-2 text-3xl font-bold text-emerald-400">
+                <div className="font-display mt-2 text-3xl font-bold text-[#D4AF37]">
                   {data.metrics.activeRestaurants}
                 </div>
               </div>
@@ -159,7 +159,7 @@ export default function SuperAdminPage() {
                         <td className="p-4">
                           <span
                             className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${r.isActive
-                              ? 'bg-[#1E4D3B] text-emerald-200'
+                              ? 'bg-[#28211A] text-[#FFF9ED]'
                               : 'bg-red-500/20 text-red-300'
                               }`}
                           >

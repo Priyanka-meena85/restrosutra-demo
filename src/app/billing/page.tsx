@@ -109,7 +109,7 @@ export default function BillingPage() {
             onClick={toggleRazorpay}
             className={`rounded-xl border px-4 py-2 text-xs font-bold ${
               razorpayMode === 'live'
-                ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#FFF9ED]'
                 : 'border-[#D4AF37]/45 bg-[#D4AF37]/15 text-[#D4AF37]'
             }`}
           >
@@ -118,7 +118,7 @@ export default function BillingPage() {
         </div>
 
         {toast && (
-          <div className="rounded-xl bg-[#0B3D2E] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+          <div className="rounded-xl bg-[#1E1914] px-4 py-2.5 text-xs font-semibold text-[#FFF9ED]">
             {toast}
           </div>
         )}
@@ -164,7 +164,7 @@ export default function BillingPage() {
         {/* Unbilled Orders Split Settlement */}
         <section className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">
-            <Receipt className="h-5 w-5 text-[#E87A24]" />
+            <Receipt className="h-5 w-5 text-[#D4AF37]" />
             Unbilled / Pending Settlement Orders ({unbilled.length})
           </h2>
           <div className="mt-3 space-y-2.5">
@@ -196,7 +196,7 @@ export default function BillingPage() {
                   </button>
                   <button
                     onClick={() => settleHalfSplit(o)}
-                    className="flex items-center gap-1.5 rounded-lg bg-[#E87A24] px-3 py-1.5 font-bold text-[#14110E]"
+                    className="flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3 py-1.5 font-bold text-[#14110E]"
                   >
                     <Split className="h-3.5 w-3.5" /> Settle 50/50 UPI + Cash
                   </button>

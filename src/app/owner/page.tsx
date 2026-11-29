@@ -251,7 +251,7 @@ export default function OwnerDashboardPage() {
               onClick={toggleRazorpayMode}
               className={`rounded-xl border px-3.5 py-2 text-xs font-bold ${
                 data?.restaurant?.razorpayMode === 'live'
-                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                  ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#FFF9ED]'
                   : 'border-[#D9A441]/45 bg-[#D9A441]/15 text-[#F3C669]'
               }`}
             >
@@ -261,7 +261,7 @@ export default function OwnerDashboardPage() {
         </div>
 
         {toast && (
-          <div className="mt-4 rounded-xl bg-[#1E4D3B] px-4 py-2.5 text-xs font-semibold text-emerald-200">
+          <div className="mt-4 rounded-xl bg-[#28211A] px-4 py-2.5 text-xs font-semibold text-[#FFF9ED]">
             {toast}
           </div>
         )}
@@ -313,7 +313,7 @@ export default function OwnerDashboardPage() {
               <div className="rounded-2xl border border-[#D9A441]/20 bg-[#1E1914] p-5">
                 <div className="flex items-center justify-between text-xs text-[#D6C7AE]">
                   <span>Top Selling Dish</span>
-                  <TrendingUp className="h-4 w-4 text-emerald-400" />
+                  <TrendingUp className="h-4 w-4 text-[#D4AF37]" />
                 </div>
                 <div className="font-display mt-2 text-xl font-bold">
                   {data.summary.topDishes[0]?.name || 'Chicken Biryani'}
@@ -331,7 +331,7 @@ export default function OwnerDashboardPage() {
                 <div className="font-display mt-2 text-xl font-bold">
                   {data.summary.fastestStaff?.name || 'Waiter Ali'}
                 </div>
-                <div className="mt-1 text-xs text-emerald-400">
+                <div className="mt-1 text-xs text-[#D4AF37]">
                   {data.summary.fastestStaff?.avgServeMin || 6} min avg •{' '}
                   {data.summary.fastestStaff?.ordersHandled || 0} orders
                 </div>
@@ -369,7 +369,7 @@ export default function OwnerDashboardPage() {
                                 ? 'border-[#D9A441]/50 bg-[#D9A441]/15 text-[#F3C669]'
                                 : t.status === 'BILL_PENDING'
                                 ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                                : 'border-[#1E4D3B] bg-[#1E4D3B]/30 text-emerald-300'
+                                : 'border-[#28211A] bg-[#28211A]/30 text-[#FFF9ED]'
                             }`}
                           >
                             <div className="font-bold">T{t.tableNumber}</div>
@@ -502,7 +502,7 @@ export default function OwnerDashboardPage() {
                                 }
                                 className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
                                   effAvail
-                                    ? 'bg-[#1E4D3B] text-emerald-200'
+                                    ? 'bg-[#28211A] text-[#FFF9ED]'
                                     : 'bg-red-500/20 text-red-300'
                                 }`}
                               >
@@ -554,7 +554,7 @@ export default function OwnerDashboardPage() {
                           </span>
                           <button
                             onClick={() => updateStock(s.id, s.quantity + 1)}
-                            className="rounded bg-[#1E4D3B] px-2.5 py-1 font-bold"
+                            className="rounded bg-[#28211A] px-2.5 py-1 font-bold"
                           >
                             +1
                           </button>
@@ -647,7 +647,7 @@ export default function OwnerDashboardPage() {
                     <p className="mt-1.5 text-[#FFF9ED]/90">&ldquo;{c.message}&rdquo;</p>
                     <button
                       onClick={() => triggerCampaign(c.id)}
-                      className="mt-3 rounded-lg bg-[#1E4D3B] px-3 py-1.5 text-[11px] font-bold text-emerald-200"
+                      className="mt-3 rounded-lg bg-[#28211A] px-3 py-1.5 text-[11px] font-bold text-[#FFF9ED]"
                     >
                       Run Campaign Now
                     </button>

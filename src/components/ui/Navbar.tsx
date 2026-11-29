@@ -72,9 +72,9 @@ export function Navbar({ title }: { title?: string }) {
           {session?.user?.role === 'SUPER_ADMIN' && (
             <Link
               href="/admin"
-              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#0B3D2E] bg-[#0B3D2E]/60 px-2.5 py-1.5 text-xs font-medium text-[#FFF9ED]"
+              className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#1E1914] bg-[#1E1914]/60 px-2.5 py-1.5 text-xs font-medium text-[#FFF9ED]"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#D4AF37]" />
               <span className="hidden lg:inline">Admin</span>
             </Link>
           )}
@@ -93,7 +93,7 @@ export function Navbar({ title }: { title?: string }) {
           ) : (
             <Link
               href="/login"
-              className="shrink-0 rounded-lg bg-[#E87A24] px-3.5 py-1.5 text-xs font-bold text-[#14110E] hover:opacity-95"
+              className="shrink-0 rounded-lg bg-[#D4AF37] px-3.5 py-1.5 text-xs font-bold text-[#14110E] hover:opacity-95"
             >
               Login
             </Link>
