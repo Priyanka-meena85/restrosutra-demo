@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
@@ -28,6 +29,20 @@ const NAV_LINKS = [
 export function Navbar({ title }: { title?: string }) {
   const { data: session } = useSession();
   const pathname = usePathname();
+  const [unpaidDueCount, setUnpaidDueCount] = useState(0);
+
+  useEffect(() => {
+    const role = session?.user?.role;
+    if (role !== 'OWNER' && role !== 'BRANCH_MANAGER' && role !== 'SUPER_ADMIN') return;
+    fetch('/api/expenses?unpaid=true')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d.unpaidCount === 'number') {
+          setUnpaidDueCount(d.unpaidCount);
+        }
+      })
+      .catch(() => {});
+  }, [session?.user?.role]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#D4AF37]/25 bg-[#14110E]/95 backdrop-blur-md">
@@ -65,6 +80,14 @@ export function Navbar({ title }: { title?: string }) {
               >
                 <item.icon className="h-3.5 w-3.5 text-[#D4AF37]" />
                 <span className="hidden md:inline">{item.label}</span>
+                {item.href === '/dashboard' && unpaidDueCount > 0 && (
+                  <span
+                    title={`${unpaidDueCount} unpaid vendor dues`}
+                    className="ml-0.5 rounded-full bg-[#D4AF37] px-1.5 py-0.2 text-[10px] font-bold text-[#14110E]"
+                  >
+                    {unpaidDueCount}
+                  </span>
+                )}
               </Link>
             );
           })}

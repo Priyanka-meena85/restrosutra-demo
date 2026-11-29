@@ -11,6 +11,7 @@ interface BranchSettings {
   slug: string;
   gstNumber: string | null;
   upiId: string | null;
+  googleReviewUrl: string | null;
   latitude: number;
   longitude: number;
   geoRadiusM: number;
@@ -128,6 +129,7 @@ export default function SettingsPage() {
         branchId: b.id,
         gstNumber: b.gstNumber,
         upiId: b.upiId,
+        googleReviewUrl: b.googleReviewUrl,
         latitude: b.latitude,
         longitude: b.longitude,
         geoRadiusM: b.geoRadiusM,
@@ -214,7 +216,7 @@ export default function SettingsPage() {
               </button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 text-xs">
               <div>
                 <label className="text-[#D6C7AE]">GST Number</label>
                 <input
@@ -234,6 +236,19 @@ export default function SettingsPage() {
                   onChange={(e) => {
                     const next = [...branches];
                     next[idx].upiId = e.target.value;
+                    setBranches(next);
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
+                />
+              </div>
+              <div>
+                <label className="text-[#D6C7AE]">Google Review URL</label>
+                <input
+                  placeholder="https://g.page/r/..."
+                  value={b.googleReviewUrl || ''}
+                  onChange={(e) => {
+                    const next = [...branches];
+                    next[idx].googleReviewUrl = e.target.value;
                     setBranches(next);
                   }}
                   className="mt-1 w-full rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
@@ -424,9 +439,8 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => toggleDuty(s.id, s.isOnDuty)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                    s.isOnDuty ? 'bg-[#1E1914] text-[#FFF9ED]' : 'bg-[#28211A] text-[#D6C7AE]'
-                  }`}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${s.isOnDuty ? 'bg-[#1E1914] text-[#FFF9ED]' : 'bg-[#28211A] text-[#D6C7AE]'
+                    }`}
                 >
                   {s.isOnDuty ? 'On Duty' : 'Off Duty'}
                 </button>

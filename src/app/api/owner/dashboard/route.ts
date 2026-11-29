@@ -12,7 +12,18 @@ export async function GET(req: NextRequest) {
   if (error || !session) return error!;
 
   const selectedBranchId = req.nextUrl.searchParams.get('branchId');
+  const expenseRange = req.nextUrl.searchParams.get('range') || 'all';
   const restaurantId = session.user.restaurantId;
+
+  let expenseStartDate: Date | undefined;
+  if (expenseRange === 'today') {
+    expenseStartDate = new Date();
+    expenseStartDate.setHours(0, 0, 0, 0);
+  } else if (expenseRange === 'week') {
+    expenseStartDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  } else if (expenseRange === 'month') {
+    expenseStartDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  }
 
   if (!restaurantId && session.user.role !== UserRole.SUPER_ADMIN) {
     return NextResponse.json({ error: 'No restaurant associated' }, { status: 400 });
@@ -55,9 +66,12 @@ export async function GET(req: NextRequest) {
       ? prisma.restaurant.findUnique({ where: { id: restaurantId } })
       : Promise.resolve(null),
     prisma.expense.findMany({
-      where: { branchId: { in: targetBranchIds } },
+      where: {
+        branchId: { in: targetBranchIds },
+        ...(expenseStartDate ? { createdAt: { gte: expenseStartDate } } : {}),
+      },
       orderBy: { createdAt: 'desc' },
-      take: 25,
+      take: 35,
     }),
   ]);
 

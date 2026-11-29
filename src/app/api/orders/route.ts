@@ -15,6 +15,7 @@ const createOrderSchema = z.object({
   tableNumber: z.number().int().positive().optional().nullable(),
   latitude: z.number().optional().nullable(),
   longitude: z.number().optional().nullable(),
+  qrToken: z.string().max(32).optional().nullable(),
   deliveryAddress: z.string().max(300).optional().nullable(),
   customerName: z.string().max(80).optional().nullable(),
   customerPhone: z.string().max(20).optional().nullable(),
@@ -122,28 +123,42 @@ export async function POST(req: NextRequest) {
     }
 
     // Location Verification for Dine-In orders (100m Haversine check)
+    // If customer scanned a valid QR code (qrToken matches), skip GPS check
+    // This prevents indoor GPS drift from blocking legitimate dine-in orders
     if (input.orderType === OrderType.DINE_IN) {
-      if (typeof input.latitude !== 'number' || typeof input.longitude !== 'number') {
-        return NextResponse.json(
-          { error: 'Location Verification Failed / Order Blocked: GPS coordinates required for dine-in.' },
-          { status: 403 }
-        );
+      let qrVerified = false;
+      if (input.qrToken && input.tableNumber) {
+        const expectedToken = (await import('crypto')).default
+          .createHash('sha256')
+          .update(`${input.branchId}-${input.tableNumber}-restrosutra`)
+          .digest('hex')
+          .slice(0, 16);
+        qrVerified = input.qrToken === expectedToken;
       }
-      const geo = verifyBranchProximity(
-        input.latitude,
-        input.longitude,
-        branch.latitude,
-        branch.longitude,
-        branch.geoRadiusM
-      );
-      if (!geo.allowed) {
-        return NextResponse.json(
-          {
-            error: `Location Verification Failed / Order Blocked (${geo.distanceMeters}m away, max ${branch.geoRadiusM}m allowed)`,
-            distanceMeters: geo.distanceMeters,
-          },
-          { status: 403 }
+
+      if (!qrVerified) {
+        if (typeof input.latitude !== 'number' || typeof input.longitude !== 'number') {
+          return NextResponse.json(
+            { error: 'Location Verification Failed / Order Blocked: GPS coordinates required for dine-in. Scan the table QR to skip GPS.' },
+            { status: 403 }
+          );
+        }
+        const geo = verifyBranchProximity(
+          input.latitude,
+          input.longitude,
+          branch.latitude,
+          branch.longitude,
+          branch.geoRadiusM
         );
+        if (!geo.allowed) {
+          return NextResponse.json(
+            {
+              error: `Location Verification Failed / Order Blocked (${geo.distanceMeters}m away, max ${branch.geoRadiusM}m allowed). Scan the table QR to bypass GPS.`,
+              distanceMeters: geo.distanceMeters,
+            },
+            { status: 403 }
+          );
+        }
       }
     }
 

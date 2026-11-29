@@ -29,6 +29,8 @@ export async function GET(req: NextRequest) {
   if (error || !session) return error!;
 
   const branchId = req.nextUrl.searchParams.get('branchId');
+  const range = req.nextUrl.searchParams.get('range');
+  const unpaidOnly = req.nextUrl.searchParams.get('unpaid') === 'true';
   const restaurantId = session.user.restaurantId;
 
   try {
@@ -44,13 +46,27 @@ export async function GET(req: NextRequest) {
     const allowedIds = branches.map((b) => b.id);
     const targetIds = branchId && allowedIds.includes(branchId) ? [branchId] : allowedIds;
 
+    let startDate: Date | undefined;
+    if (range === 'today') {
+      startDate = new Date();
+      startDate.setHours(0, 0, 0, 0);
+    } else if (range === 'week') {
+      startDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    } else if (range === 'month') {
+      startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    }
+
+    const where: Record<string, unknown> = { branchId: { in: targetIds } };
+    if (startDate) where.createdAt = { gte: startDate };
+    if (unpaidOnly) where.isPaid = false;
+
     const expenses = await prisma.expense.findMany({
-      where: { branchId: { in: targetIds } },
+      where,
       orderBy: { createdAt: 'desc' },
-      take: 30,
+      take: 50,
     });
 
-    return NextResponse.json({ expenses });
+    return NextResponse.json({ expenses, unpaidCount: expenses.filter((e) => !e.isPaid).length });
   } catch (err) {
     return dbErrorResponse(err, 'Failed to load expenses');
   }

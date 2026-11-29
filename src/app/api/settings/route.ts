@@ -13,6 +13,7 @@ const updateBranchSettingsSchema = z.object({
   branchId: z.string().min(1),
   gstNumber: z.string().max(30).optional().nullable(),
   upiId: z.string().max(80).optional().nullable(),
+  googleReviewUrl: z.string().max(300).optional().nullable(),
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
   geoRadiusM: z.number().int().min(20).max(5000).optional(),
@@ -109,7 +110,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const { branchId, gstNumber, upiId, latitude, longitude, geoRadiusM, addTableNumber, regenerateQrs } =
+    const { branchId, gstNumber, upiId, googleReviewUrl, latitude, longitude, geoRadiusM, addTableNumber, regenerateQrs } =
       parsed.data;
 
     const { error, session } = await requireBranchAccess(branchId, [
@@ -119,11 +120,14 @@ export async function PATCH(req: NextRequest) {
     ]);
     if (error || !session) return error!;
 
+    const cleanGoogleUrl = googleReviewUrl ? googleReviewUrl.trim() : null;
+
     const branch = await prisma.branch.update({
       where: { id: branchId },
       data: {
         ...(gstNumber !== undefined ? { gstNumber: gstNumber ? sanitizeText(gstNumber) : null } : {}),
         ...(upiId !== undefined ? { upiId: upiId ? sanitizeText(upiId) : null } : {}),
+        ...(googleReviewUrl !== undefined ? { googleReviewUrl: cleanGoogleUrl } : {}),
         ...(latitude !== undefined ? { latitude } : {}),
         ...(longitude !== undefined ? { longitude } : {}),
         ...(geoRadiusM !== undefined ? { geoRadiusM } : {}),

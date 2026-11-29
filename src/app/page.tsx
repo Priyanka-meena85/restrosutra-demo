@@ -644,6 +644,8 @@ export default function HomePage() {
                 <li><a href="#pricing" className="hover:text-[#D4AF37]">Pricing</a></li>
                 <li><a href="#faq" className="hover:text-[#D4AF37]">FAQ</a></li>
                 <li><Link href="/login" className="hover:text-[#D4AF37]">Login / Sign Up</Link></li>
+                <li><Link href="/privacy" className="hover:text-[#D4AF37]">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="hover:text-[#D4AF37]">Terms of Service</Link></li>
               </ul>
             </div>
 

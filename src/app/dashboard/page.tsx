@@ -81,21 +81,23 @@ export default function DashboardPage() {
   const { status } = useAuthGuard(['OWNER', 'BRANCH_MANAGER', 'SUPER_ADMIN']);
   const [data, setData] = useState<DashboardData | null>(null);
   const [expTitle, setExpTitle] = useState('');
+  const [expCategory, setExpCategory] = useState<'INVENTORY' | 'UTILITIES' | 'SALARY' | 'OTHER'>('INVENTORY');
   const [expAmount, setExpAmount] = useState('');
   const [expVendor, setExpVendor] = useState('');
   const [expPaid, setExpPaid] = useState(true);
   const [savingExp, setSavingExp] = useState(false);
+  const [expRange, setExpRange] = useState<'all' | 'today' | 'week' | 'month'>('all');
 
-  const loadDashboard = useCallback(() => {
-    fetch('/api/owner/dashboard')
+  const loadDashboard = useCallback((range: 'all' | 'today' | 'week' | 'month' = expRange) => {
+    fetch(`/api/owner/dashboard?range=${range}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d) setData(d); })
       .catch(() => {});
-  }, []);
+  }, [expRange]);
 
   useEffect(() => {
-    loadDashboard();
-  }, [loadDashboard]);
+    loadDashboard(expRange);
+  }, [loadDashboard, expRange]);
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,6 +111,7 @@ export default function DashboardPage() {
       body: JSON.stringify({
         branchId,
         title: expTitle.trim(),
+        category: expCategory,
         amount: amountNum,
         vendorName: expVendor.trim() || undefined,
         isPaid: expPaid,
@@ -293,22 +296,38 @@ export default function DashboardPage() {
             {/* Expenses & Vendor Dues + Recent Customer Ratings */}
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-5 space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Wallet className="h-4 w-4 text-[#D4AF37]" />
-                    <h2 className="font-display text-lg font-semibold">Daily Expenses &amp; Vendor Dues</h2>
+                    <h2 className="font-display text-lg font-semibold">P&amp;L Expenses &amp; Vendor Dues</h2>
                   </div>
-                  <div className="text-xs text-[#D6C7AE]">
-                    Expense: <span className="font-bold text-[#FFF9ED]">Rs {(data.summary.totalExpense || 0).toLocaleString('en-IN')}</span>
-                    {(data.summary.totalDue || 0) > 0 && (
-                      <span className="ml-2 font-bold text-[#D4AF37]">
-                        (Due: Rs {data.summary.totalDue?.toLocaleString('en-IN')})
-                      </span>
-                    )}
+                  <div className="flex items-center gap-1.5">
+                    {(['all', 'today', 'week', 'month'] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setExpRange(r)}
+                        className={`rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase ${
+                          expRange === r
+                            ? 'bg-[#D4AF37] text-[#14110E]'
+                            : 'border border-[#D4AF37]/20 bg-[#14110E] text-[#D6C7AE]'
+                        }`}
+                      >
+                        {r === 'all' ? 'All' : r === 'today' ? 'Today' : r === 'week' ? 'Week' : 'Month'}
+                      </button>
+                    ))}
                   </div>
                 </div>
+                <div className="text-xs text-[#D6C7AE]">
+                  Expense: <span className="font-bold text-[#FFF9ED]">Rs {(data.summary.totalExpense || 0).toLocaleString('en-IN')}</span>
+                  {(data.summary.totalDue || 0) > 0 && (
+                    <span className="ml-2 font-bold text-[#D4AF37]">
+                      (Due: Rs {data.summary.totalDue?.toLocaleString('en-IN')})
+                    </span>
+                  )}
+                </div>
 
-                <form onSubmit={handleAddExpense} className="grid gap-2 sm:grid-cols-4 text-xs">
+                <form onSubmit={handleAddExpense} className="grid gap-2 sm:grid-cols-5 text-xs">
                   <input
                     required
                     value={expTitle}
@@ -316,6 +335,16 @@ export default function DashboardPage() {
                     placeholder="Item (e.g. Gas / Sabzi)"
                     className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-3 py-2 outline-none"
                   />
+                  <select
+                    value={expCategory}
+                    onChange={(e) => setExpCategory(e.target.value as 'INVENTORY' | 'UTILITIES' | 'SALARY' | 'OTHER')}
+                    className="rounded-xl border border-[#D4AF37]/25 bg-[#14110E] px-2.5 py-2 outline-none text-[#FFF9ED]"
+                  >
+                    <option value="INVENTORY">Inventory</option>
+                    <option value="UTILITIES">Utilities</option>
+                    <option value="SALARY">Salary</option>
+                    <option value="OTHER">Other</option>
+                  </select>
                   <input
                     required
                     type="number"

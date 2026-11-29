@@ -367,6 +367,12 @@ export default function TrackOrderPage({
                 </div>
               )}
             </div>
+
+            <div className="text-center pt-1">
+              <Link href="/my-orders" className="text-xs font-semibold text-[#D4AF37] hover:underline">
+                View All Past Orders &amp; Loyalty Stamps →
+              </Link>
+            </div>
           </div>
         )}
       </div>

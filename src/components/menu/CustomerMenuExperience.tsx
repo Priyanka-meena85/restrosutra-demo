@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -108,22 +109,6 @@ export function CustomerMenuExperience({
   const [placing, setPlacing] = useState(false);
   const [waiterToast, setWaiterToast] = useState('');
 
-  // Define lookupStamps BEFORE any useEffect that uses it
-  const lookupStamps = async (phone: string) => {
-    if (!phone || phone.length < 10) return;
-    setLoyaltyLoading(true);
-    try {
-      const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
-      const r = await fetch(url);
-      if (r.ok) {
-        const d = await r.json();
-        if (d.loyalty) setLoyalty(d.loyalty);
-      }
-    } finally {
-      setLoyaltyLoading(false);
-    }
-  };
-
   useEffect(() => {
     let active = true;
     const tokenParam =
@@ -157,18 +142,26 @@ export function CustomerMenuExperience({
     return () => {
       active = false;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSlug, tableNum]);
 
-  // If phone was saved from previous visit, look up their personal stamps
+  // Loyalty: load phone from localStorage, then fetch personal stamp count
   useEffect(() => {
-    if (!stampPhone || stampPhone.length < 10) return;
-    fetch(`/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(stampPhone)}`)
-      .then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (d?.loyalty) setLoyalty(d.loyalty); })
-      .catch(() => {});
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!stampPhone) return;
+    void lookupStamps(stampPhone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stampPhone]);
+
+  const lookupStamps = useCallback(async (phone: string) => {
+    if (!phone || phone.length < 10) return;
+    setLoyaltyLoading(true);
+    const url = `/api/menu/${activeSlug}?table=${tableNum}&phone=${encodeURIComponent(phone)}`;
+    const r = await fetch(url);
+    if (r.ok) {
+      const d = await r.json();
+      if (d.loyalty) setLoyalty(d.loyalty);
+    }
+    setLoyaltyLoading(false);
+  }, [activeSlug, tableNum]);
 
   const handleStampPhoneSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,6 +252,11 @@ export function CustomerMenuExperience({
     setOrderError('');
     setPlacing(true);
 
+    const qrToken =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('token')
+        : null;
+
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
@@ -269,6 +267,7 @@ export function CustomerMenuExperience({
           tableNumber: orderType === 'DINE_IN' ? tableNum : null,
           latitude: coords?.lat ?? null,
           longitude: coords?.lng ?? null,
+          qrToken,
           deliveryAddress: orderType === 'DELIVERY' ? deliveryAddress : null,
           customerName: customerName || null,
           customerPhone: customerPhone || null,
@@ -333,13 +332,21 @@ export function CustomerMenuExperience({
               </p>
             </div>
           </div>
-          <button
-            onClick={handleWaiterCall}
-            className="flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3.5 py-2 text-xs font-bold text-[#D4AF37] active:scale-95"
-          >
-            <BellRing className="h-4 w-4" />
-            Waiter Bulayein
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/my-orders"
+              className="rounded-full border border-[#D4AF37]/30 bg-[#1E1914] px-3 py-2 text-[11px] font-semibold text-[#D6C7AE] hover:border-[#D4AF37] hover:text-[#FFF9ED]"
+            >
+              My Orders
+            </Link>
+            <button
+              onClick={handleWaiterCall}
+              className="flex items-center gap-1.5 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-3.5 py-2 text-xs font-bold text-[#D4AF37] active:scale-95"
+            >
+              <BellRing className="h-4 w-4" />
+              Waiter Bulayein
+            </button>
+          </div>
         </div>
 
         {allowBranchSwitch && (
@@ -354,11 +361,10 @@ export function CustomerMenuExperience({
                   setLoading(true);
                   setActiveSlug(b.slug);
                 }}
-                className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                  activeSlug === b.slug
-                    ? 'bg-[#D4AF37] text-[#14110E]'
-                    : 'border border-[#D4AF37]/20 bg-[#1E1914] text-[#D6C7AE]'
-                }`}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${activeSlug === b.slug
+                  ? 'bg-[#D4AF37] text-[#14110E]'
+                  : 'border border-[#D4AF37]/20 bg-[#1E1914] text-[#D6C7AE]'
+                  }`}
               >
                 {b.label}
               </button>
@@ -396,11 +402,10 @@ export function CustomerMenuExperience({
                 return (
                   <div
                     key={idx}
-                    className={`flex h-8 items-center justify-center rounded-lg border text-xs font-bold ${
-                      filled
-                        ? 'border-[#D4AF37] bg-[#D4AF37] text-[#14110E]'
-                        : 'border-[#D4AF37]/25 bg-[#14110E] text-[#D6C7AE]'
-                    }`}
+                    className={`flex h-8 items-center justify-center rounded-lg border text-xs font-bold ${filled
+                      ? 'border-[#D4AF37] bg-[#D4AF37] text-[#14110E]'
+                      : 'border-[#D4AF37]/25 bg-[#14110E] text-[#D6C7AE]'
+                      }`}
                   >
                     {filled ? '★' : idx + 1}
                   </div>
@@ -478,11 +483,10 @@ export function CustomerMenuExperience({
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                activeCategory === cat
-                  ? 'bg-[#D4AF37] text-[#14110E]'
-                  : 'border border-[#D4AF37]/15 bg-[#1E1914] text-[#D6C7AE]'
-              }`}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${activeCategory === cat
+                ? 'bg-[#D4AF37] text-[#14110E]'
+                : 'border border-[#D4AF37]/15 bg-[#1E1914] text-[#D6C7AE]'
+                }`}
             >
               {cat}
             </button>
@@ -493,9 +497,8 @@ export function CustomerMenuExperience({
           {filteredItems.map((item) => (
             <TiltMenuCard
               key={item.id}
-              className={`flex gap-3.5 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-3.5 hover:border-[#D4AF37]/55 ${
-                !item.isAvailable ? 'opacity-60' : ''
-              }`}
+              className={`flex gap-3.5 rounded-2xl border border-[#D4AF37]/20 bg-[#1E1914] p-3.5 hover:border-[#D4AF37]/55 ${!item.isAvailable ? 'opacity-60' : ''
+                }`}
             >
               {item.imageUrl && (
                 <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
@@ -517,9 +520,8 @@ export function CustomerMenuExperience({
                 <div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        item.isVeg ? 'bg-emerald-400' : 'bg-red-500'
-                      }`}
+                      className={`h-2.5 w-2.5 rounded-full ${item.isVeg ? 'bg-emerald-400' : 'bg-red-500'
+                        }`}
                     />
                     <h3 className="font-display text-base font-semibold text-[#FFF9ED]">{item.name}</h3>
                     {item.isSignature && (
@@ -676,11 +678,10 @@ export function CustomerMenuExperience({
                   <button
                     key={t}
                     onClick={() => setOrderType(t)}
-                    className={`rounded-xl py-2 text-xs font-bold ${
-                      orderType === t
-                        ? 'bg-[#D4AF37] text-[#14110E]'
-                        : 'border border-[#D4AF37]/20 bg-[#14110E] text-[#D6C7AE]'
-                    }`}
+                    className={`rounded-xl py-2 text-xs font-bold ${orderType === t
+                      ? 'bg-[#D4AF37] text-[#14110E]'
+                      : 'border border-[#D4AF37]/20 bg-[#14110E] text-[#D6C7AE]'
+                      }`}
                   >
                     {t.replace('_', ' ')}
                   </button>
