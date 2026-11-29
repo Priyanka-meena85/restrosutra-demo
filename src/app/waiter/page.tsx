@@ -13,6 +13,9 @@ import {
   CalendarClock,
   Users,
   X,
+  CheckSquare,
+  Square,
+  ClipboardList,
 } from 'lucide-react';
 
 interface WaiterCall {
@@ -62,6 +65,64 @@ export default function WaiterPage() {
   const [targetTable, setTargetTable] = useState<string>('');
   const [seatResId, setSeatResId] = useState<string | null>(null);
   const [seatTableNum, setSeatTableNum] = useState<string>('');
+  // Bulk selection state
+  const [selectedOrderIds, setSelectedOrderIds] = useState<Set<string>>(new Set());
+  const [bulkLoading, setBulkLoading] = useState(false);
+
+  const toggleSelectOrder = (id: string) => {
+    setSelectedOrderIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectAll = () =>
+    setSelectedOrderIds(new Set(orders.map((o) => o.id)));
+
+  const clearSelection = () => setSelectedOrderIds(new Set());
+
+  const bulkGenerateBills = async () => {
+    if (!selectedOrderIds.size) return;
+    setBulkLoading(true);
+    await Promise.all(
+      [...selectedOrderIds].map((id) =>
+        fetch(`/api/orders/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ generateBill: true }),
+        })
+      )
+    );
+    setBulkLoading(false);
+    clearSelection();
+    showToast(`Bills generated for ${selectedOrderIds.size} orders`);
+    reloadData();
+  };
+
+  const bulkSettleCash = async () => {
+    if (!selectedOrderIds.size) return;
+    setBulkLoading(true);
+    const selectedOrders = orders.filter((o) => selectedOrderIds.has(o.id));
+    await Promise.all(
+      selectedOrders.map((o) =>
+        fetch('/api/payments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: o.id,
+            splits: [{ amount: o.totalAmount, method: 'CASH' }],
+            action: 'CONFIRM',
+          }),
+        })
+      )
+    );
+    setBulkLoading(false);
+    clearSelection();
+    showToast(`${selectedOrders.length} orders settled in Cash`);
+    reloadData();
+  };
 
   const reloadData = useCallback(async () => {
     const [cRes, oRes, rRes] = await Promise.all([
@@ -236,17 +297,82 @@ export default function WaiterPage() {
 
         {/* Active Table Orders */}
         <section className="mt-8">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-[#D6C7AE]">
-            Active Orders ({orders.length})
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#D6C7AE]">
+              <ClipboardList className="h-4 w-4 text-[#D4AF37]" />
+              Active Orders ({orders.length})
+            </h2>
+            {/* Bulk action toolbar */}
+            {orders.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedOrderIds.size === 0 ? (
+                  <button
+                    type="button"
+                    onClick={selectAll}
+                    className="flex items-center gap-1.5 rounded-lg border border-[#D4AF37]/30 bg-[#1E1914] px-3 py-1.5 text-xs font-semibold text-[#D6C7AE] hover:border-[#D4AF37]"
+                  >
+                    <CheckSquare className="h-3.5 w-3.5 text-[#D4AF37]" /> Select All
+                  </button>
+                ) : (
+                  <>
+                    <span className="text-xs font-bold text-[#D4AF37]">
+                      {selectedOrderIds.size} selected
+                    </span>
+                    <button
+                      type="button"
+                      onClick={bulkGenerateBills}
+                      disabled={bulkLoading}
+                      className="flex items-center gap-1 rounded-lg border border-[#D4AF37]/40 bg-[#28211A] px-3 py-1.5 text-xs font-bold hover:border-[#D4AF37]"
+                    >
+                      <Receipt className="h-3.5 w-3.5 text-[#D4AF37]" />
+                      {bulkLoading ? '...' : 'Bill All'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={bulkSettleCash}
+                      disabled={bulkLoading}
+                      className="flex items-center gap-1 rounded-lg bg-[#D4AF37] px-3 py-1.5 text-xs font-bold text-[#14110E]"
+                    >
+                      <IndianRupee className="h-3.5 w-3.5" />
+                      {bulkLoading ? '...' : 'Settle All Cash'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearSelection}
+                      className="rounded-lg border border-[#D4AF37]/20 px-2.5 py-1.5 text-xs text-[#D6C7AE]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {orders.map((o) => (
               <div
                 key={o.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9A441]/15 bg-[#1E1914] p-4"
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 transition ${
+                  selectedOrderIds.has(o.id)
+                    ? 'border-[#D4AF37] bg-[#D4AF37]/10'
+                    : 'border-[#D9A441]/15 bg-[#1E1914]'
+                }`}
               >
-                <div>
-                  <div className="text-xs font-bold text-[#F3C669]">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleSelectOrder(o.id)}
+                    className="text-[#D4AF37]"
+                    aria-label={selectedOrderIds.has(o.id) ? 'Deselect order' : 'Select order'}
+                  >
+                    {selectedOrderIds.has(o.id) ? (
+                      <CheckSquare className="h-4 w-4" />
+                    ) : (
+                      <Square className="h-4 w-4 opacity-50" />
+                    )}
+                  </button>
+                  <div>
+                    <div className="text-xs font-bold text-[#F3C669]">
                     {o.tableNumber ? `Table #${o.tableNumber}` : o.orderType} • {o.status}
                   </div>
                   <div className="font-display text-lg font-bold">

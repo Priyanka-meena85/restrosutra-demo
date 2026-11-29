@@ -9,6 +9,7 @@ import {
   Sales3DBarChart,
   TiltMenuCard,
 } from '@/components/ui/LuxuryEffects';
+import { TableHeatmap } from '@/components/ui/TableHeatmap';
 import {
   IndianRupee,
   TrendingUp,
@@ -348,21 +349,14 @@ export default function DashboardPage() {
                   ))}
                 </div>
 
-                <h3 className="font-display mt-5 text-base font-semibold">Live Table Status</h3>
-                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {data.branches[0]?.tables.map((t) => (
-                    <div
-                      key={t.id}
-                      className={`rounded-xl border p-2 text-center text-[11px] ${
-                        t.status === 'OCCUPIED'
-                          ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]'
-                          : t.status === 'BILL_PENDING'
-                          ? 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]'
-                          : 'border-[#1E1914] bg-[#1E1914]/50 text-[#FFF9ED]'
-                      }`}
-                    >
-                      <div className="font-bold">T{t.tableNumber}</div>
-                      <div className="text-[9px]">{t.status}</div>
+                <h3 className="font-display mt-5 text-base font-semibold">Live Table Heatmap</h3>
+                <div className="mt-3">
+                  {data.branches.map((branch) => (
+                    <div key={branch.id} className="mb-4 last:mb-0">
+                      <TableHeatmap
+                        tables={branch.tables}
+                        branchName={data.branches.length > 1 ? branch.name : undefined}
+                      />
                     </div>
                   ))}
                 </div>

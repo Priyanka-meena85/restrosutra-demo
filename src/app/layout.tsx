@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from '@/components/Providers';
+import { Analytics } from '@/components/Analytics';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4567';
 
@@ -66,6 +67,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full bg-[#14110E] antialiased">
       <body className="min-h-full bg-[#14110E] text-[#FFF9ED] font-sans selection:bg-[#D4AF37]/30 selection:text-[#FFF9ED]">
+        <Analytics />
         <Providers>{children}</Providers>
       </body>
     </html>
